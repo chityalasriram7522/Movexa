@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
         status: "pending",
         rejectionReason: "",
       },
-      { new: true, upsert: true, setDefaultsOnInsert: true }
+      { returnDocument: "after", upsert: true, setDefaultsOnInsert: true }
     );
 
     const user = await User.findById(session.user.id);
@@ -73,10 +73,12 @@ export async function POST(req: NextRequest) {
       { message: "Documents uploaded successfully", docs },
       { status: 200 }
     );
-  } catch (error) {
+  } catch (error: unknown) {
+    const errorMsg =
+      error instanceof Error ? error.message : "Failed to upload documents";
     console.error("Documents upload error:", error);
     return NextResponse.json(
-      { message: "Failed to upload documents" },
+      { message: errorMsg },
       { status: 500 }
     );
   }

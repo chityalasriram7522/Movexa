@@ -73,10 +73,12 @@ export async function POST(req: NextRequest) {
       { message: "Pricing and vehicle photo submitted for final review", vehicle },
       { status: 200 }
     );
-  } catch (error) {
+  } catch (error: unknown) {
+    const errorMsg =
+      error instanceof Error ? error.message : "Failed to save pricing and vehicle image";
     console.error("Pricing onboarding error:", error);
     return NextResponse.json(
-      { message: "Failed to save pricing and vehicle image" },
+      { message: errorMsg },
       { status: 500 }
     );
   }
