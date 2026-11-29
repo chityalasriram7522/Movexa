@@ -298,12 +298,16 @@ export default function RideChat({
             type="submit"
             disabled={sending || !input.trim()}
             aria-label="Send message"
-            className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl clay-sage disabled:opacity-40 transition cursor-pointer shrink-0"
+            className={`flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl transition shrink-0 ${
+              !input.trim() || sending
+                ? "bg-[#161c1f] text-[#78868a] border border-white/10 cursor-not-allowed shadow-inner"
+                : "bg-[#252f34] hover:bg-[#2f3b41] text-[#ede7d9] border border-white/20 shadow-md hover:scale-105 active:scale-95 cursor-pointer"
+            }`}
           >
             {sending ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin text-[#ede7d9]" />
             ) : (
-              <Send className="h-3.5 w-3.5" />
+              <Send className="h-4 w-4 stroke-[2.2]" />
             )}
           </button>
         </form>
