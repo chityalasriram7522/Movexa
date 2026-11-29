@@ -193,15 +193,22 @@ function SearchVehiclesContent() {
               <Loader2 className="h-8 w-8 animate-spin text-[#5c7c6d]" />
             </div>
           ) : vehicles.length === 0 ? (
-            <div className="rounded-3xl clay-card p-12 text-center space-y-2">
+            <div className="rounded-3xl clay-card p-12 text-center space-y-3">
               <Car className="h-10 w-10 text-[#666c68] mx-auto" />
               <p className="text-base font-bold text-[#262b29]">
                 No online {vehicleType}s found nearby
               </p>
-              <p className="text-sm text-[#555b57]">
-                Try dragging the pickup pin on the map or selecting another
-                vehicle category.
+              <p className="text-sm text-[#555b57] max-w-md mx-auto">
+                Only online, admin-approved partners within 10 km of your pickup
+                point appear here. Try dragging the pickup pin or choosing
+                another vehicle type.
               </p>
+              <button
+                onClick={() => router.push("/user/book")}
+                className="inline-flex items-center gap-2 rounded-2xl clay-sage px-5 py-2.5 text-xs font-bold cursor-pointer mt-2"
+              >
+                Change Vehicle or Route
+              </button>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

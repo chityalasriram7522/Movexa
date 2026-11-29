@@ -330,8 +330,16 @@ html[data-theme="dark"] .text-\[\#3b5748\] {
   background: #d5d3cd;
 }
 
+.leaflet-tile-pane {
+  filter: sepia(10%) saturate(90%) contrast(98%);
+}
+
 html[data-theme="dark"] .leaflet-container {
   background: #181e21;
+}
+
+html[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(92%) hue-rotate(180deg) brightness(95%) contrast(90%) sepia(12%);
 }
 
 .hero-grid-line {
