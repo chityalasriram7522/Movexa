@@ -224,10 +224,10 @@ export default function RideChat({
 
       <div
         ref={scrollContainerRef}
-        className="flex-1 min-h-[140px] max-h-[360px] lg:max-h-none overflow-y-auto no-scrollbar p-3 space-y-2.5 bg-[#dedcd5]/30"
+        className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-3 space-y-2.5 bg-[#dedcd5]/30"
       >
         {messages.length === 0 ? (
-          <div className="text-center py-6 sm:py-8 space-y-1">
+          <div className="text-center py-4 space-y-1">
             <p className="text-xs font-bold text-[#555b57]">
               Chat directly with your partner
             </p>
@@ -275,16 +275,16 @@ export default function RideChat({
       </div>
 
       {suggestions.length > 0 && !disabled && (
-        <div className="px-3 pb-2 pt-1.5 bg-[#dedcd5]/60 flex flex-wrap gap-1.5 border-t border-[#c3c0b7]/40 shrink-0">
-          <p className="w-full text-[10px] font-bold text-[#555b57] flex items-center gap-1">
-            <Sparkles className="h-3 w-3 text-[#5c7c6d]" /> Tap to send:
-          </p>
+        <div className="px-3 py-1.5 bg-[#dedcd5]/60 flex items-center gap-1.5 border-t border-[#c3c0b7]/40 shrink-0 overflow-x-auto no-scrollbar">
+          <span className="text-[10px] font-bold text-[#555b57] flex items-center gap-1 shrink-0 whitespace-nowrap">
+            <Sparkles className="h-3 w-3 text-[#5c7c6d]" /> Quick:
+          </span>
           {suggestions.map((chip, i) => (
             <button
               key={i}
               type="button"
               onClick={() => sendMessage(chip)}
-              className="rounded-full clay-pill px-2.5 py-0.5 text-[11px] font-semibold text-[#262b29] hover:scale-[1.02] transition cursor-pointer"
+              className="rounded-full clay-pill px-2.5 py-0.5 text-[11px] font-semibold text-[#262b29] hover:scale-[1.02] transition cursor-pointer shrink-0 whitespace-nowrap"
             >
               {chip}
             </button>
@@ -298,7 +298,7 @@ export default function RideChat({
             e.preventDefault();
             sendMessage();
           }}
-          className="flex items-center gap-2 p-2 border-t border-[#c3c0b7] bg-[#dedcd5]/50 shrink-0"
+          className="flex items-center gap-2 p-2 border-t border-[#c3c0b7] bg-[#dedcd5]/90 shrink-0 sticky bottom-0 z-10"
         >
           <input
             type="text"

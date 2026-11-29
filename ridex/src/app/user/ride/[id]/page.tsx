@@ -563,7 +563,7 @@ export default function UserLiveRidePage() {
       <Nav />
 
       <main className="flex-1 mx-auto w-full max-w-7xl px-3 sm:px-6 pt-24 sm:pt-28 pb-4 sm:pb-6 flex flex-col justify-center">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch lg:h-[calc(100vh-8.5rem)] lg:min-h-[560px] lg:max-h-[760px]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch lg:h-[calc(100vh-8.5rem)] lg:min-h-[580px]">
           {/* Map Column */}
           <div className="lg:col-span-7 h-[360px] sm:h-[440px] lg:h-full rounded-3xl clay-card overflow-hidden shadow-lg min-h-[320px] relative z-0">
             <LiveRideMap
@@ -581,7 +581,7 @@ export default function UserLiveRidePage() {
           </div>
 
           {/* Details & Chat Panel */}
-          <aside className="lg:col-span-5 h-full rounded-3xl clay-card p-4 sm:p-5 flex flex-col shadow-lg overflow-hidden justify-between">
+          <aside className="lg:col-span-5 h-full rounded-3xl clay-card p-3.5 sm:p-4 flex flex-col shadow-lg overflow-y-auto no-scrollbar justify-between">
             {/* Driver & Vehicle Header */}
             <div className="flex items-center justify-between gap-3 shrink-0">
               <div className="min-w-0">
