@@ -1,0 +1,57 @@
+import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@/auth";
+import connectDB from "@/lib/db";
+import Booking from "@/models/booking.model";
+
+export async function GET(
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    const { id } = await params;
+    await connectDB();
+
+    const booking = await Booking.findById(id)
+      .populate("user", "name email mobileNumber")
+      .populate("driver", "name email mobileNumber location isOnline")
+      .populate("vehicle", "type number vehicleModel imageUrl baseFare pricePerKm waitingCharge");
+
+    if (!booking) {
+      return NextResponse.json(
+        { message: "Booking not found" },
+        { status: 404 }
+      );
+    }
+
+    const userId = session.user.id;
+    const isOwner = booking.user._id.toString() === userId;
+    const isDriver = booking.driver._id.toString() === userId;
+    const isAdmin = session.user.role === "admin";
+
+    if (!isOwner && !isDriver && !isAdmin) {
+      return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+    }
+
+    if (
+      booking.bookingStatus === "awaiting_payment" &&
+      booking.paymentDeadline &&
+      booking.paymentDeadline.getTime() < Date.now()
+    ) {
+      booking.bookingStatus = "expired";
+      await booking.save();
+    }
+
+    return NextResponse.json({ booking }, { status: 200 });
+  } catch (error) {
+    console.error("GET /api/booking/[id] error:", error);
+    return NextResponse.json(
+      { message: "Failed to fetch booking" },
+      { status: 500 }
+    );
+  }
+}
