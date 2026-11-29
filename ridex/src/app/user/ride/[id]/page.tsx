@@ -207,11 +207,18 @@ export default function UserLiveRidePage() {
     setVerifyingOtp(true);
     setVerifyNotice("");
     try {
-      await axios.post(`/api/partner/ride/${booking._id}/verify-pickup-otp`, {
-        otp: booking.pickupOtp,
-      });
-      const fresh = await axios.get(`/api/booking/${booking._id}`);
-      if (fresh.data?.booking) setBooking(fresh.data.booking);
+      const { data } = await axios.post(
+        `/api/partner/ride/${booking._id}/verify-pickup-otp`,
+        {
+          otp: booking.pickupOtp,
+        }
+      );
+      if (data?.booking) {
+        setBooking(data.booking);
+      } else {
+        const fresh = await axios.get(`/api/booking/${booking._id}`);
+        if (fresh.data?.booking) setBooking(fresh.data.booking);
+      }
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         setVerifyNotice(err.response?.data?.message || "Verification failed");

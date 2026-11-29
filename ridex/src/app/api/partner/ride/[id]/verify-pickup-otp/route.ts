@@ -86,6 +86,10 @@ export async function POST(
     booking.bookingStatus = "started";
     booking.pickupOtp = undefined;
     booking.pickupOtpExpires = undefined;
+    if (!booking.dropOtp) {
+      booking.dropOtp = Math.floor(1000 + Math.random() * 9000).toString();
+      booking.dropOtpExpires = new Date(Date.now() + 60 * 60 * 1000);
+    }
     await booking.save();
 
     await emitSocketEvent(
@@ -94,6 +98,7 @@ export async function POST(
       {
         bookingId: booking._id.toString(),
         bookingStatus: "started",
+        dropOtp: booking.dropOtp,
       },
       `ride:${booking._id.toString()}`
     );
