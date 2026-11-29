@@ -11,23 +11,43 @@ import {
   Bus,
   Truck,
   Package,
+  Layers,
   Phone,
   MapPin,
   Navigation,
   LocateFixed,
   CheckCircle2,
   ArrowRight,
+  ArrowUpDown,
   Loader2,
 } from "lucide-react";
 import type { RootState } from "@/redux/store";
 import Nav from "@/components/Nav";
+import { VEHICLE_CATALOG } from "@/lib/vehicleCatalog";
+
+const ICON_MAP = {
+  bike: Bike,
+  auto: Bus,
+  car: Car,
+  loading: Package,
+  truck: Truck,
+} as const;
 
 const VEHICLES = [
-  { id: "bike", label: "Bike", icon: Bike },
-  { id: "auto", label: "Auto", icon: Bus },
-  { id: "car", label: "Car", icon: Car },
-  { id: "loading", label: "Loading", icon: Package },
-  { id: "truck", label: "Truck", icon: Truck },
+  {
+    id: "all",
+    label: "All Rides",
+    rateText: "Compare all fares",
+    capacity: "Every tier",
+    icon: Layers,
+  },
+  ...VEHICLE_CATALOG.map((item) => ({
+    id: item.id,
+    label: item.label,
+    rateText: `₹${item.baseFare} + ₹${item.pricePerKm}/km`,
+    capacity: item.capacity,
+    icon: ICON_MAP[item.id],
+  })),
 ];
 
 interface GeoSuggestion {
@@ -42,9 +62,9 @@ function BookRideContent() {
   const searchParams = useSearchParams();
   const user = useSelector((state: RootState) => state.user.user);
 
-  const initialVehicle = searchParams.get("vehicle") || "car";
+  const initialVehicle = searchParams.get("vehicle") || "all";
   const [vehicle, setVehicle] = useState(
-    VEHICLES.some((v) => v.id === initialVehicle) ? initialVehicle : "car"
+    VEHICLES.some((v) => v.id === initialVehicle) ? initialVehicle : "all"
   );
   const [mobileInput, setMobileInput] = useState<string | null>(null);
   const [pickupQuery, setPickupQuery] = useState("");
@@ -180,6 +200,18 @@ function BookRideContent() {
     );
   };
 
+  const handleSwapLocations = () => {
+    if (!pickupSelected && !dropSelected) return;
+    const nextPickup = dropSelected;
+    const nextDrop = pickupSelected;
+    setPickupSelected(nextPickup);
+    setPickupQuery(nextPickup?.formatted || "");
+    setDropSelected(nextDrop);
+    setDropQuery(nextDrop?.formatted || "");
+    setPickupSuggestions([]);
+    setDropSuggestions([]);
+  };
+
   const handleContinue = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -211,7 +243,7 @@ function BookRideContent() {
     <div className="min-h-screen bg-[#d2d0ca] text-[#262b29] pb-16">
       <Nav />
 
-      <main className="mx-auto max-w-2xl px-4 pt-28">
+      <main className="mx-auto max-w-3xl px-4 pt-28">
         <div className="rounded-3xl clay-card p-6 sm:p-8 space-y-6">
           <div className="flex items-center justify-between gap-4">
             <div>
@@ -219,12 +251,12 @@ function BookRideContent() {
                 Book Your Ride
               </h1>
               <p className="text-sm text-[#555b57] mt-1">
-                Choose a vehicle and route to see live nearby partners.
+                Compare Bike, Auto, Car &amp; Cargo fares or filter to your preferred ride.
               </p>
             </div>
 
             {/* 4-dot progress indicator */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               {[1, 2, 3, 4].map((dot) => (
                 <motion.span
                   key={dot}
@@ -246,12 +278,12 @@ function BookRideContent() {
           )}
 
           <form onSubmit={handleContinue} className="space-y-5">
-            {/* Vehicle Selection */}
+            {/* Vehicle Selection with Rates */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-[#555b57] mb-2.5">
-                1. Vehicle Category
+                1. Ride Category &amp; Base Rates
               </label>
-              <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 {VEHICLES.map((v) => {
                   const Icon = v.icon;
                   const active = vehicle === v.id;
@@ -260,14 +292,33 @@ function BookRideContent() {
                       key={v.id}
                       type="button"
                       onClick={() => setVehicle(v.id)}
-                      className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl p-3 transition cursor-pointer ${
+                      className={`flex items-center gap-3 rounded-2xl p-3 text-left transition cursor-pointer ${
                         active
                           ? "clay-sage font-bold"
-                          : "clay-pill text-[#3d4340] hover:scale-[1.02]"
+                          : "clay-pill text-[#3d4340] hover:scale-[1.01]"
                       }`}
                     >
-                      <Icon className="h-5 w-5" />
-                      <span className="text-xs">{v.label}</span>
+                      <div
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                          active
+                            ? "bg-white/20 text-white"
+                            : "bg-black/5 text-[#5c7c6d]"
+                        }`}
+                      >
+                        <Icon className="h-4.5 w-4.5" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-extrabold truncate">
+                          {v.label}
+                        </p>
+                        <p
+                          className={`text-[11px] truncate ${
+                            active ? "text-white/85" : "text-[#555b57]"
+                          }`}
+                        >
+                          {v.rateText}
+                        </p>
+                      </div>
                     </button>
                   );
                 })}
@@ -304,19 +355,31 @@ function BookRideContent() {
                 <label className="text-xs font-bold uppercase tracking-wider text-[#555b57]">
                   3. Pickup Location
                 </label>
-                <button
-                  type="button"
-                  onClick={handleUseCurrentLocation}
-                  disabled={gpsLoading}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#5c7c6d] hover:underline cursor-pointer"
-                >
-                  {gpsLoading ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <LocateFixed className="h-3.5 w-3.5" />
+                <div className="flex items-center gap-3">
+                  {(pickupSelected || dropSelected) && (
+                    <button
+                      type="button"
+                      onClick={handleSwapLocations}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#687c85] hover:underline cursor-pointer"
+                    >
+                      <ArrowUpDown className="h-3.5 w-3.5" />
+                      Swap
+                    </button>
                   )}
-                  Use Current Location
-                </button>
+                  <button
+                    type="button"
+                    onClick={handleUseCurrentLocation}
+                    disabled={gpsLoading}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#5c7c6d] hover:underline cursor-pointer"
+                  >
+                    {gpsLoading ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <LocateFixed className="h-3.5 w-3.5" />
+                    )}
+                    Use Current Location
+                  </button>
+                </div>
               </div>
               <div className="relative">
                 <MapPin className="absolute left-3.5 top-3.5 h-4 w-4 text-[#5c7c6d]" />
@@ -406,7 +469,7 @@ function BookRideContent() {
               type="submit"
               className="w-full flex items-center justify-center gap-2 rounded-2xl clay-sage py-3.5 text-sm font-bold transition cursor-pointer"
             >
-              Continue to Available Vehicles
+              See Live Fares &amp; Available Rides
               <ArrowRight className="h-4 w-4" />
             </button>
           </form>
