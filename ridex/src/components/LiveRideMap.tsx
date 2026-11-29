@@ -235,6 +235,7 @@ export default function LiveRideMap({
 
   return (
     <MapContainer
+      key="live-ride-map-container"
       center={[driverLat, driverLon]}
       zoom={14}
       className="w-full h-full min-h-[360px]"
