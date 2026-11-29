@@ -11,6 +11,7 @@ import {
   useMap,
 } from "react-leaflet";
 import axios from "axios";
+import { Plus, Minus } from "lucide-react";
 
 interface LiveRideMapProps {
   bookingStatus: string;
@@ -36,6 +37,32 @@ function FitLiveBounds({ points }: { points: [number, number][] }) {
   }, [map, points]);
 
   return null;
+}
+
+function CustomZoomControls() {
+  const map = useMap();
+  return (
+    <div className="absolute right-3.5 bottom-6 z-[400] flex flex-col gap-1.5 shadow-xl">
+      <button
+        type="button"
+        onClick={() => map.zoomIn()}
+        aria-label="Zoom in"
+        title="Zoom in (+)"
+        className="flex h-8 w-8 items-center justify-center rounded-xl clay-card text-[#262b29] font-bold hover:scale-105 active:scale-95 transition cursor-pointer"
+      >
+        <Plus className="h-4 w-4" />
+      </button>
+      <button
+        type="button"
+        onClick={() => map.zoomOut()}
+        aria-label="Zoom out"
+        title="Zoom out (-)"
+        className="flex h-8 w-8 items-center justify-center rounded-xl clay-card text-[#262b29] font-bold hover:scale-105 active:scale-95 transition cursor-pointer"
+      >
+        <Minus className="h-4 w-4" />
+      </button>
+    </div>
+  );
 }
 
 export default function LiveRideMap({
@@ -169,6 +196,7 @@ export default function LiveRideMap({
       />
 
       <FitLiveBounds points={boundsPoints} />
+      <CustomZoomControls />
 
       {routeCoords.length >= 2 && (
         <Polyline

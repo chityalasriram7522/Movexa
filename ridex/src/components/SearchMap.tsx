@@ -12,7 +12,7 @@ import {
   useMapEvents,
 } from "react-leaflet";
 import axios from "axios";
-import { MapPin, Navigation, Layers } from "lucide-react";
+import { MapPin, Navigation, Layers, Plus, Minus } from "lucide-react";
 
 interface SearchMapProps {
   pickupLat: number;
@@ -54,6 +54,32 @@ function MapClickHandler({
     },
   });
   return null;
+}
+
+function CustomZoomControls() {
+  const map = useMap();
+  return (
+    <div className="absolute right-3.5 bottom-6 z-[400] flex flex-col gap-1.5 shadow-xl">
+      <button
+        type="button"
+        onClick={() => map.zoomIn()}
+        aria-label="Zoom in"
+        title="Zoom in (+)"
+        className="flex h-8 w-8 items-center justify-center rounded-xl clay-card text-[#262b29] font-bold hover:scale-105 active:scale-95 transition cursor-pointer"
+      >
+        <Plus className="h-4 w-4" />
+      </button>
+      <button
+        type="button"
+        onClick={() => map.zoomOut()}
+        aria-label="Zoom out"
+        title="Zoom out (-)"
+        className="flex h-8 w-8 items-center justify-center rounded-xl clay-card text-[#262b29] font-bold hover:scale-105 active:scale-95 transition cursor-pointer"
+      >
+        <Minus className="h-4 w-4" />
+      </button>
+    </div>
+  );
 }
 
 type MapThemeStyle = "streets" | "clean" | "smooth";
@@ -218,6 +244,7 @@ export default function SearchMap({
 
         <FitBounds points={routeCoords} />
         <MapClickHandler onMapClick={handleMapClick} />
+        <CustomZoomControls />
 
         {/* Outer glow route line */}
         <Polyline
