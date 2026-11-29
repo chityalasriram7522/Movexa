@@ -319,7 +319,7 @@ export default function UserLiveRidePage() {
       <main className="flex-1 mx-auto w-full max-w-7xl px-3 sm:px-6 pt-24 sm:pt-28 pb-4 sm:pb-6 flex flex-col justify-center">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch lg:h-[calc(100vh-8.5rem)] lg:min-h-[560px] lg:max-h-[760px]">
           {/* Map Column */}
-          <div className="lg:col-span-7 h-[360px] sm:h-[440px] lg:h-full rounded-3xl clay-card overflow-hidden shadow-lg min-h-[320px]">
+          <div className="lg:col-span-7 h-[360px] sm:h-[440px] lg:h-full rounded-3xl clay-card overflow-hidden shadow-lg min-h-[320px] relative z-0">
             <LiveRideMap
               bookingStatus={booking.bookingStatus}
               driverLat={dLat}
@@ -444,7 +444,7 @@ export default function UserLiveRidePage() {
       </main>
 
       {showCancelModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="w-full max-w-md rounded-3xl clay-card p-6 space-y-4 shadow-2xl border border-white/10 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#3a2321] text-[#f0a197] border border-[#f0a197]/30 shrink-0">
