@@ -1,6 +1,7 @@
 "use client";
 
 import React, { Suspense, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSelector } from "react-redux";
 import axios from "axios";
@@ -20,10 +21,16 @@ import {
   ArrowRight,
   ArrowUpDown,
   Loader2,
+  Map,
 } from "lucide-react";
 import type { RootState } from "@/redux/store";
 import Nav from "@/components/Nav";
 import { VEHICLE_CATALOG } from "@/lib/vehicleCatalog";
+
+const MapLocationPickerModal = dynamic(
+  () => import("@/components/MapLocationPickerModal"),
+  { ssr: false }
+);
 
 const ICON_MAP = {
   bike: Bike,
@@ -79,6 +86,9 @@ function BookRideContent() {
   const [dropSuggestions, setDropSuggestions] = useState<GeoSuggestion[]>([]);
   const [gpsLoading, setGpsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [mapPickerTarget, setMapPickerTarget] = useState<
+    "pickup" | "drop" | null
+  >(null);
 
   const mobile =
     mobileInput ?? (user?.mobileNumber?.replace(/\D/g, "").slice(0, 10) || "");
@@ -212,6 +222,18 @@ function BookRideContent() {
     setDropSuggestions([]);
   };
 
+  const handleMapConfirm = (loc: GeoSuggestion) => {
+    if (mapPickerTarget === "pickup") {
+      setPickupSelected(loc);
+      setPickupQuery(loc.formatted);
+      setPickupSuggestions([]);
+    } else if (mapPickerTarget === "drop") {
+      setDropSelected(loc);
+      setDropQuery(loc.formatted);
+      setDropSuggestions([]);
+    }
+  };
+
   const handleContinue = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -221,7 +243,7 @@ function BookRideContent() {
       return;
     }
     if (!pickupSelected || !dropSelected) {
-      setError("Please select both Pickup and Drop locations from suggestions.");
+      setError("Please select both Pickup and Drop locations from suggestions or map.");
       return;
     }
 
@@ -351,11 +373,11 @@ function BookRideContent() {
 
             {/* Pickup Input */}
             <div className="relative">
-              <div className="flex items-center justify-between mb-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <label className="text-xs font-bold uppercase tracking-wider text-[#555b57]">
                   3. Pickup Location
                 </label>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
                   {(pickupSelected || dropSelected) && (
                     <button
                       type="button"
@@ -368,9 +390,17 @@ function BookRideContent() {
                   )}
                   <button
                     type="button"
+                    onClick={() => setMapPickerTarget("pickup")}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#262b29] hover:text-[#5c7c6d] cursor-pointer"
+                  >
+                    <Map className="h-3.5 w-3.5 text-[#5c7c6d]" />
+                    Select on Map
+                  </button>
+                  <button
+                    type="button"
                     onClick={handleUseCurrentLocation}
                     disabled={gpsLoading}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#5c7c6d] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#5c7c6d] hover:underline cursor-pointer"
                   >
                     {gpsLoading ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -420,9 +450,19 @@ function BookRideContent() {
 
             {/* Drop Input */}
             <div className="relative">
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#555b57] mb-1.5">
-                4. Drop Location
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#555b57]">
+                  4. Drop Location
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setMapPickerTarget("drop")}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#262b29] hover:text-[#c4685e] cursor-pointer"
+                >
+                  <Map className="h-3.5 w-3.5 text-[#c4685e]" />
+                  Select on Map
+                </button>
+              </div>
               <div className="relative">
                 <Navigation className="absolute left-3.5 top-3.5 h-4 w-4 text-[#687c85]" />
                 <input
@@ -438,7 +478,7 @@ function BookRideContent() {
                   }}
                   placeholder={
                     pickupSelected
-                      ? "Search destination..."
+                      ? "Search destination or click Select on Map..."
                       : "Select Pickup location first"
                   }
                   className="w-full rounded-2xl clay-well clay-focus pl-10 pr-4 py-3 text-sm text-[#262b29] placeholder:text-[#7c827e] disabled:opacity-50"
@@ -475,6 +515,36 @@ function BookRideContent() {
           </form>
         </div>
       </main>
+
+      {/* Map Location Picker Modal */}
+      {mapPickerTarget && (
+        <MapLocationPickerModal
+          isOpen={Boolean(mapPickerTarget)}
+          onClose={() => setMapPickerTarget(null)}
+          kind={mapPickerTarget}
+          title={
+            mapPickerTarget === "pickup"
+              ? "Select Pickup Location on Map"
+              : "Select Drop Location on Map"
+          }
+          initialLat={
+            mapPickerTarget === "pickup"
+              ? pickupSelected?.lat || 17.5609
+              : dropSelected?.lat || pickupSelected?.lat || 17.5609
+          }
+          initialLon={
+            mapPickerTarget === "pickup"
+              ? pickupSelected?.lon || 78.4518
+              : dropSelected?.lon || pickupSelected?.lon || 78.4518
+          }
+          initialAddress={
+            mapPickerTarget === "pickup"
+              ? pickupSelected?.formatted || pickupQuery
+              : dropSelected?.formatted || dropQuery
+          }
+          onConfirm={handleMapConfirm}
+        />
+      )}
     </div>
   );
 }

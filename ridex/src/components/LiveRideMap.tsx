@@ -70,6 +70,13 @@ export default function LiveRideMap({
     return () => observer.disconnect();
   }, []);
 
+  const geoapifyKey = process.env.NEXT_PUBLIC_GEOAPIFY_API_KEY;
+  const tileUrl = geoapifyKey
+    ? isDark
+      ? `https://maps.geoapify.com/v1/tile/dark-matter-yellow-roads/{z}/{x}/{y}.png?apiKey=${geoapifyKey}`
+      : `https://maps.geoapify.com/v1/tile/osm-bright/{z}/{x}/{y}.png?apiKey=${geoapifyKey}`
+    : "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+
   const isStarted = bookingStatus === "started";
   const targetLat = isStarted ? dropLat : pickupLat;
   const targetLon = isStarted ? dropLon : pickupLon;
@@ -89,7 +96,7 @@ export default function LiveRideMap({
     () =>
       L.divIcon({
         className: "",
-        html: `<div style="width:18px;height:18px;border-radius:9999px;background:#70848d;border:3px solid #f7f5f0;"></div>`,
+        html: `<div style="width:18px;height:18px;border-radius:9999px;background:#5c7c6d;border:3px solid #f7f5f0;"></div>`,
         iconSize: [18, 18],
         iconAnchor: [9, 9],
       }),
@@ -100,7 +107,7 @@ export default function LiveRideMap({
     () =>
       L.divIcon({
         className: "",
-        html: `<div style="width:18px;height:18px;border-radius:4px;background:#a9a4c7;border:3px solid #f7f5f0;"></div>`,
+        html: `<div style="width:18px;height:18px;border-radius:4px;background:#c4685e;border:3px solid #f7f5f0;"></div>`,
         iconSize: [18, 18],
         iconAnchor: [9, 9],
       }),
@@ -159,8 +166,8 @@ export default function LiveRideMap({
       zoomControl={false}
     >
       <TileLayer
-        attribution="&copy; OpenStreetMap contributors"
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, &copy; <a href="https://www.geoapify.com/">Geoapify</a>'
+        url={tileUrl}
       />
 
       <FitLiveBounds points={boundsPoints} />
@@ -169,7 +176,7 @@ export default function LiveRideMap({
         <Polyline
           positions={routeCoords}
           pathOptions={{
-            color: isDark ? "#d18250" : "#5c7c6d",
+            color: isDark ? "#f39c12" : "#5c7c6d",
             weight: 4.5,
             opacity: 0.95,
             dashArray: isStarted ? undefined : "8, 8",

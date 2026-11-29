@@ -9,8 +9,10 @@ import {
   Polyline,
   Popup,
   useMap,
+  useMapEvents,
 } from "react-leaflet";
 import axios from "axios";
+import { MapPin, Navigation } from "lucide-react";
 
 interface SearchMapProps {
   pickupLat: number;
@@ -28,20 +30,29 @@ interface SearchMapProps {
   ) => void;
 }
 
-function FitBounds({
-  points,
-}: {
-  points: [number, number][];
-}) {
+function FitBounds({ points }: { points: [number, number][] }) {
   const map = useMap();
 
   useEffect(() => {
     if (points.length >= 2) {
       const bounds = L.latLngBounds(points.map(([lat, lng]) => [lat, lng]));
-      map.fitBounds(bounds, { padding: [48, 48] });
+      map.fitBounds(bounds, { padding: [52, 52] });
     }
   }, [map, points]);
 
+  return null;
+}
+
+function MapClickHandler({
+  onMapClick,
+}: {
+  onMapClick: (lat: number, lon: number) => void;
+}) {
+  useMapEvents({
+    click(e) {
+      onMapClick(e.latlng.lat, e.latlng.lng);
+    },
+  });
   return null;
 }
 
@@ -61,6 +72,10 @@ export default function SearchMap({
   ]);
   const [distanceKm, setDistanceKm] = useState<number>(0);
   const [durationMin, setDurationMin] = useState<number>(0);
+  const [activePinTarget, setActivePinTarget] = useState<"pickup" | "drop">(
+    "pickup"
+  );
+
   const [isDark, setIsDark] = useState(() =>
     typeof document !== "undefined"
       ? document.documentElement.getAttribute("data-theme") === "dark"
@@ -80,13 +95,27 @@ export default function SearchMap({
     return () => observer.disconnect();
   }, []);
 
+  const geoapifyKey = process.env.NEXT_PUBLIC_GEOAPIFY_API_KEY;
+  const tileUrl = geoapifyKey
+    ? isDark
+      ? `https://maps.geoapify.com/v1/tile/dark-matter-yellow-roads/{z}/{x}/{y}.png?apiKey=${geoapifyKey}`
+      : `https://maps.geoapify.com/v1/tile/osm-bright/{z}/{x}/{y}.png?apiKey=${geoapifyKey}`
+    : "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+
   const pickupIcon = useMemo(
     () =>
       L.divIcon({
         className: "",
-        html: `<div style="width:18px;height:18px;border-radius:9999px;background:#7e978b;border:3px solid #f7f5f0;box-shadow:0 3px 10px rgba(38,43,41,0.35);"></div>`,
-        iconSize: [18, 18],
-        iconAnchor: [9, 9],
+        html: `
+          <div style="position:relative;display:flex;align-items:center;justify-content:center;width:34px;height:34px;">
+            <div style="width:24px;height:24px;border-radius:9999px;background:#5c7c6d;border:3px solid #ffffff;box-shadow:0 4px 12px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;">
+              <div style="width:7px;height:7px;border-radius:9999px;background:#ffffff;"></div>
+            </div>
+            <div style="position:absolute;bottom:1px;width:3px;height:7px;background:#5c7c6d;border-radius:1px;"></div>
+          </div>
+        `,
+        iconSize: [34, 34],
+        iconAnchor: [17, 34],
       }),
     []
   );
@@ -95,9 +124,16 @@ export default function SearchMap({
     () =>
       L.divIcon({
         className: "",
-        html: `<div style="width:18px;height:18px;border-radius:4px;background:#70848d;border:3px solid #f7f5f0;box-shadow:0 3px 10px rgba(38,43,41,0.35);"></div>`,
-        iconSize: [18, 18],
-        iconAnchor: [9, 9],
+        html: `
+          <div style="position:relative;display:flex;align-items:center;justify-content:center;width:34px;height:34px;">
+            <div style="width:24px;height:24px;border-radius:6px;background:#c4685e;border:3px solid #ffffff;box-shadow:0 4px 12px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;">
+              <div style="width:7px;height:7px;border-radius:2px;background:#ffffff;"></div>
+            </div>
+            <div style="position:absolute;bottom:1px;width:3px;height:7px;background:#c4685e;border-radius:1px;"></div>
+          </div>
+        `,
+        iconSize: [34, 34],
+        iconAnchor: [17, 34],
       }),
     []
   );
@@ -170,8 +206,12 @@ export default function SearchMap({
     onMarkerDragEnd?.(kind, lat, lon, formatted);
   };
 
+  const handleMapClick = (lat: number, lon: number) => {
+    reverseGeocode(activePinTarget, lat, lon);
+  };
+
   return (
-    <div className="relative w-full h-full min-h-[320px] rounded-3xl overflow-hidden clay-card">
+    <div className="relative w-full h-full min-h-[340px] rounded-3xl overflow-hidden clay-card">
       <MapContainer
         center={[pickupLat, pickupLon]}
         zoom={13}
@@ -179,17 +219,18 @@ export default function SearchMap({
         zoomControl={false}
       >
         <TileLayer
-          attribution="&copy; OpenStreetMap contributors"
-          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, &copy; <a href="https://www.geoapify.com/">Geoapify</a>'
+          url={tileUrl}
         />
 
         <FitBounds points={routeCoords} />
+        <MapClickHandler onMapClick={handleMapClick} />
 
         <Polyline
           positions={routeCoords}
           pathOptions={{
-            color: isDark ? "#d18250" : "#5c7c6d",
-            weight: 4.5,
+            color: isDark ? "#f39c12" : "#5c7c6d",
+            weight: 5,
             opacity: 0.95,
           }}
         />
@@ -222,6 +263,37 @@ export default function SearchMap({
           <Popup>Drop: {dropAddress}</Popup>
         </Marker>
       </MapContainer>
+
+      {/* Floating interactive toolbar to click/select pin on map */}
+      <div className="absolute top-3 left-3 z-[400] flex items-center gap-1.5 rounded-full clay-card p-1.5 shadow-lg backdrop-blur-md">
+        <span className="text-[10px] font-bold text-[#555b57] px-2 hidden sm:inline">
+          Tap Map to Set:
+        </span>
+        <button
+          type="button"
+          onClick={() => setActivePinTarget("pickup")}
+          className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+            activePinTarget === "pickup"
+              ? "clay-sage"
+              : "clay-pill text-[#555b57]"
+          }`}
+        >
+          <MapPin className="h-3 w-3" />
+          Pickup Pin
+        </button>
+        <button
+          type="button"
+          onClick={() => setActivePinTarget("drop")}
+          className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+            activePinTarget === "drop"
+              ? "bg-[#c4685e] text-white shadow-sm"
+              : "clay-pill text-[#555b57]"
+          }`}
+        >
+          <Navigation className="h-3 w-3" />
+          Drop Pin
+        </button>
+      </div>
 
       {distanceKm > 0 && (
         <div className="absolute bottom-4 left-4 z-[400] rounded-full clay-sage px-4 py-2 text-xs font-bold shadow-xl">
