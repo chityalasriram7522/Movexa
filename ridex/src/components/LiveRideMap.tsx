@@ -51,16 +51,16 @@ function CustomMapNavigationControls() {
   const panStep = 120;
 
   return (
-    <div className="absolute right-3.5 bottom-6 z-[400] flex flex-col items-center gap-1.5 shadow-xl select-none">
+    <div className="absolute right-3.5 bottom-6 z-[400] flex flex-col items-center gap-1.5 select-none">
       {/* Pan D-Pad: Top, Left, Right, Down */}
-      <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl clay-card shadow-md">
+      <div className="grid grid-cols-3 gap-1 p-1.5 rounded-2xl glass-map-panel shadow-xl">
         <div />
         <button
           type="button"
           onClick={() => map.panBy([0, -panStep], { animate: true })}
           aria-label="Pan up"
           title="Pan Top (↑)"
-          className="flex h-7 w-7 items-center justify-center rounded-lg clay-pill text-[#262b29] hover:scale-105 active:scale-95 transition cursor-pointer"
+          className="flex h-7 w-7 items-center justify-center rounded-xl glass-map-btn cursor-pointer"
         >
           <ChevronUp className="h-4 w-4" />
         </button>
@@ -71,19 +71,19 @@ function CustomMapNavigationControls() {
           onClick={() => map.panBy([-panStep, 0], { animate: true })}
           aria-label="Pan left"
           title="Pan Left (←)"
-          className="flex h-7 w-7 items-center justify-center rounded-lg clay-pill text-[#262b29] hover:scale-105 active:scale-95 transition cursor-pointer"
+          className="flex h-7 w-7 items-center justify-center rounded-xl glass-map-btn cursor-pointer"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
         <div className="flex items-center justify-center">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#5c7c6d]/60" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#5c7c6d] shadow-[0_0_8px_#5c7c6d]" />
         </div>
         <button
           type="button"
           onClick={() => map.panBy([panStep, 0], { animate: true })}
           aria-label="Pan right"
           title="Pan Right (→)"
-          className="flex h-7 w-7 items-center justify-center rounded-lg clay-pill text-[#262b29] hover:scale-105 active:scale-95 transition cursor-pointer"
+          className="flex h-7 w-7 items-center justify-center rounded-xl glass-map-btn cursor-pointer"
         >
           <ChevronRight className="h-4 w-4" />
         </button>
@@ -94,7 +94,7 @@ function CustomMapNavigationControls() {
           onClick={() => map.panBy([0, panStep], { animate: true })}
           aria-label="Pan down"
           title="Pan Down (↓)"
-          className="flex h-7 w-7 items-center justify-center rounded-lg clay-pill text-[#262b29] hover:scale-105 active:scale-95 transition cursor-pointer"
+          className="flex h-7 w-7 items-center justify-center rounded-xl glass-map-btn cursor-pointer"
         >
           <ChevronDown className="h-4 w-4" />
         </button>
@@ -102,13 +102,13 @@ function CustomMapNavigationControls() {
       </div>
 
       {/* Zoom In & Out */}
-      <div className="flex items-center gap-1 p-1 rounded-xl clay-card shadow-md">
+      <div className="flex items-center gap-1 p-1 rounded-xl glass-map-panel shadow-xl">
         <button
           type="button"
           onClick={() => map.zoomIn()}
           aria-label="Zoom in"
           title="Zoom in (+)"
-          className="flex h-7 w-7 items-center justify-center rounded-lg clay-pill text-[#262b29] font-bold hover:scale-105 active:scale-95 transition cursor-pointer"
+          className="flex h-7 w-7 items-center justify-center rounded-lg glass-map-btn font-bold cursor-pointer"
         >
           <Plus className="h-4 w-4" />
         </button>
@@ -117,7 +117,7 @@ function CustomMapNavigationControls() {
           onClick={() => map.zoomOut()}
           aria-label="Zoom out"
           title="Zoom out (-)"
-          className="flex h-7 w-7 items-center justify-center rounded-lg clay-pill text-[#262b29] font-bold hover:scale-105 active:scale-95 transition cursor-pointer"
+          className="flex h-7 w-7 items-center justify-center rounded-lg glass-map-btn font-bold cursor-pointer"
         >
           <Minus className="h-4 w-4" />
         </button>
