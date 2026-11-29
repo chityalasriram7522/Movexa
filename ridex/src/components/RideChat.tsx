@@ -28,6 +28,21 @@ function sortMessagesAscending(list: ChatMessageItem[]): ChatMessageItem[] {
   });
 }
 
+const DEFAULT_SUGGESTIONS: Record<"user" | "driver", string[]> = {
+  user: [
+    "📍 I'm at the pickup point",
+    "⏱️ How far are you?",
+    "📞 Call me when you arrive",
+    "🛵 What color is your vehicle?",
+  ],
+  driver: [
+    "🚗 On my way to pickup",
+    "⏱️ Arriving in 2 minutes",
+    "📍 I have reached the pickup point",
+    "📞 Please come to the vehicle",
+  ],
+};
+
 export default function RideChat({
   bookingId,
   role,
@@ -37,10 +52,13 @@ export default function RideChat({
   const [messages, setMessages] = useState<ChatMessageItem[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
-  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [customSuggestions, setCustomSuggestions] = useState<string[] | null>(null);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [driverTyping, setDriverTyping] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  const suggestions =
+    customSuggestions ?? (DEFAULT_SUGGESTIONS[role] || DEFAULT_SUGGESTIONS.user);
 
   useEffect(() => {
     const loadMessages = async () => {
@@ -94,8 +112,12 @@ export default function RideChat({
 
     // Optimistic UI update: immediately show user's message at the bottom
     setMessages((prev) => [...prev, optimisticMessage]);
-    if (!textToSend) setInput("");
-    setSuggestions([]);
+    if (!textToSend) {
+      setInput("");
+    } else {
+      const remaining = suggestions.filter((s) => s !== clean);
+      setCustomSuggestions(remaining.length > 0 ? remaining : null);
+    }
     setSending(true);
 
     try {
@@ -139,18 +161,18 @@ export default function RideChat({
 
   const fetchAiSuggestions = async () => {
     if (loadingSuggestions || disabled) return;
-    if (suggestions.length > 0) {
-      setSuggestions([]);
-      return;
-    }
     setLoadingSuggestions(true);
     try {
       const { data } = await axios.post("/api/chat/ai-suggestions", {
         role,
       });
-      setSuggestions(data.suggestions || []);
+      if (data.suggestions && data.suggestions.length > 0) {
+        setCustomSuggestions(data.suggestions);
+      } else {
+        setCustomSuggestions(null);
+      }
     } catch {
-      setSuggestions([]);
+      setCustomSuggestions(null);
     } finally {
       setLoadingSuggestions(false);
     }
@@ -174,7 +196,7 @@ export default function RideChat({
             type="button"
             onClick={fetchAiSuggestions}
             disabled={loadingSuggestions}
-            title="AI Quick Replies"
+            title="Refresh AI Quick Replies"
             className="inline-flex items-center gap-1.5 rounded-full clay-lavender px-2.5 py-0.5 text-[11px] font-bold transition cursor-pointer hover:scale-[1.02]"
           >
             {loadingSuggestions ? (
