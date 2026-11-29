@@ -72,7 +72,7 @@ interface AdminOverviewData {
   totalCommission: number;
 }
 
-const PIE_COLORS = ["#10b981", "#f59e0b", "#ef4444"];
+const PIE_COLORS = ["#7a9e7e", "#d4a373", "#d97757"];
 
 export default function AdminDashboard({ adminId, adminName }: { adminId: string; adminName: string }) {
   const [overview, setOverview] = useState<AdminOverviewData | null>(null);

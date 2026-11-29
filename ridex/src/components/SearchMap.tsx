@@ -173,7 +173,7 @@ export default function SearchMap({
 
         <Polyline
           positions={routeCoords}
-          pathOptions={{ color: "#ffffff", weight: 4, opacity: 0.9 }}
+          pathOptions={{ color: "#d97757", weight: 4, opacity: 0.95 }}
         />
 
         <Marker

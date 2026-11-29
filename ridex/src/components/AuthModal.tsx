@@ -224,7 +224,7 @@ export default function AuthModal({
                 <button
                   type="button"
                   onClick={() => signIn("google")}
-                  className="w-full flex items-center justify-center gap-3 rounded-2xl bg-white text-zinc-950 font-semibold py-3 px-4 hover:bg-zinc-200 transition cursor-pointer"
+                  className="w-full flex items-center justify-center gap-3 rounded-2xl bg-[#f5efe6] text-[#171513] font-semibold py-3 px-4 hover:bg-[#ede3d4] transition cursor-pointer"
                 >
                   <svg className="h-5 w-5" viewBox="0 0 24 24">
                     <path
@@ -294,7 +294,7 @@ export default function AuthModal({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full flex items-center justify-center gap-2 rounded-2xl bg-white text-zinc-950 font-semibold py-3.5 hover:bg-zinc-200 disabled:opacity-60 transition cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#d97757] text-[#171513] font-bold py-3.5 hover:bg-[#e48668] disabled:opacity-60 transition cursor-pointer"
                 >
                   {loading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -362,7 +362,7 @@ export default function AuthModal({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full flex items-center justify-center gap-2 rounded-2xl bg-white text-zinc-950 font-semibold py-3.5 hover:bg-zinc-200 disabled:opacity-60 transition cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#d97757] text-[#171513] font-bold py-3.5 hover:bg-[#e48668] disabled:opacity-60 transition cursor-pointer"
                 >
                   {loading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -400,7 +400,7 @@ export default function AuthModal({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full flex items-center justify-center gap-2 rounded-2xl bg-white text-zinc-950 font-semibold py-3.5 hover:bg-zinc-200 disabled:opacity-60 transition cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#d97757] text-[#171513] font-bold py-3.5 hover:bg-[#e48668] disabled:opacity-60 transition cursor-pointer"
                 >
                   {loading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

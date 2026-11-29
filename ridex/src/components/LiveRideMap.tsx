@@ -151,9 +151,9 @@ export default function LiveRideMap({
         <Polyline
           positions={routeCoords}
           pathOptions={{
-            color: "#ffffff",
+            color: "#d97757",
             weight: 4,
-            opacity: 0.9,
+            opacity: 0.95,
             dashArray: isStarted ? undefined : "8, 8",
           }}
         />

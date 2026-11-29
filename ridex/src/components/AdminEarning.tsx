@@ -40,32 +40,32 @@ export default function AdminEarning({
       <div className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#36312b" vertical={false} />
             <XAxis
               dataKey="day"
-              stroke="#a1a1aa"
+              stroke="#b6aca0"
               fontSize={12}
               tickLine={false}
               axisLine={false}
             />
             <YAxis
-              stroke="#a1a1aa"
+              stroke="#b6aca0"
               fontSize={12}
               tickLine={false}
               axisLine={false}
               tickFormatter={(v) => `₹${v}`}
             />
             <Tooltip
-              cursor={{ fill: "#18181b" }}
+              cursor={{ fill: "#221f1b" }}
               contentStyle={{
-                backgroundColor: "#09090b",
-                border: "1px solid #27272a",
+                backgroundColor: "#171513",
+                border: "1px solid #36312b",
                 borderRadius: "12px",
-                color: "#ffffff",
+                color: "#f6f1e8",
               }}
               formatter={(value: unknown) => [`₹${value}`, "Commission"]}
             />
-            <Bar dataKey="commission" fill="#ffffff" radius={[8, 8, 0, 0]} />
+            <Bar dataKey="commission" fill="#d97757" radius={[8, 8, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>

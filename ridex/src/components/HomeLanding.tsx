@@ -89,8 +89,8 @@ export default function HomeLanding() {
 
       {/* Hero Section */}
       <section className="relative min-h-[92vh] flex items-center justify-center overflow-hidden pt-24 pb-16 px-4">
-        {/* Stylized Monochrome City Map Grid Background */}
-        <div className="absolute inset-0 pointer-events-none opacity-35">
+        {/* Stylized Warm Vintage City Map Grid Background */}
+        <div className="absolute inset-0 pointer-events-none opacity-45">
           <svg
             className="h-full w-full"
             xmlns="http://www.w3.org/2000/svg"
@@ -107,7 +107,7 @@ export default function HomeLanding() {
                 <path
                   d="M 60 0 L 0 0 0 60"
                   fill="none"
-                  stroke="#27272a"
+                  stroke="#36312b"
                   strokeWidth="1"
                 />
               </pattern>
@@ -116,19 +116,20 @@ export default function HomeLanding() {
             <path
               d="M -50 520 Q 280 420 460 360 T 920 260 T 1280 120"
               fill="none"
-              stroke="#52525b"
+              stroke="#d97757"
+              strokeOpacity="0.65"
               strokeWidth="3"
               strokeDasharray="10 8"
             />
             <path
               d="M 180 -20 Q 340 240 520 400 T 980 780"
               fill="none"
-              stroke="#3f3f46"
+              stroke="#6b6156"
               strokeWidth="2.5"
             />
-            <circle cx="460" cy="360" r="8" fill="#ffffff" />
-            <circle cx="460" cy="360" r="24" fill="none" stroke="#ffffff" strokeOpacity="0.25" />
-            <circle cx="920" cy="260" r="7" fill="#a1a1aa" />
+            <circle cx="460" cy="360" r="8" fill="#d97757" />
+            <circle cx="460" cy="360" r="24" fill="none" stroke="#d97757" strokeOpacity="0.35" />
+            <circle cx="920" cy="260" r="7" fill="#d4a373" />
           </svg>
         </div>
 
@@ -140,9 +141,9 @@ export default function HomeLanding() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 rounded-full bg-zinc-900/90 border border-zinc-800 px-4 py-1.5 text-xs font-medium text-zinc-300 mb-6"
+            className="inline-flex items-center gap-2 rounded-full bg-zinc-900/90 border border-[#d97757]/30 px-4 py-1.5 text-xs font-medium text-[#e3be8f] mb-6"
           >
-            <Sparkles className="h-3.5 w-3.5 text-white" />
+            <Sparkles className="h-3.5 w-3.5 text-[#d97757]" />
             Smart Multi-Partner Vehicle Booking Platform
           </motion.div>
 
@@ -150,10 +151,10 @@ export default function HomeLanding() {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.08 }}
-            className="text-5xl sm:text-7xl font-extrabold tracking-tight text-white leading-[1.05]"
+            className="text-5xl sm:text-7xl font-extrabold tracking-tight text-[#f6f1e8] leading-[1.05]"
           >
             Book Any Vehicle
-            <span className="block text-zinc-400 mt-2">
+            <span className="block text-[#d97757] mt-2">
               In Seconds, Live Tracked.
             </span>
           </motion.h1>
@@ -204,7 +205,7 @@ export default function HomeLanding() {
           >
             <button
               onClick={() => handleBookNow()}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full bg-white px-8 py-4 text-base font-bold text-zinc-950 hover:bg-zinc-200 transition shadow-xl cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full bg-[#d97757] px-8 py-4 text-base font-bold text-[#171513] hover:bg-[#e48668] transition shadow-xl shadow-[#d97757]/25 cursor-pointer"
             >
               Book Now
               <ArrowRight className="h-5 w-5" />
@@ -215,9 +216,9 @@ export default function HomeLanding() {
                 if (!user) setAuthOpen(true);
                 else router.push("/partner/onboarding/vehicle");
               }}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-zinc-900 border border-zinc-700 px-8 py-4 text-base font-semibold text-white hover:bg-zinc-800 transition cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-zinc-900 border border-zinc-700 px-8 py-4 text-base font-semibold text-[#f6f1e8] hover:border-[#d97757] hover:bg-zinc-800 transition cursor-pointer"
             >
-              <Navigation className="h-4 w-4" />
+              <Navigation className="h-4 w-4 text-[#d97757]" />
               Drive with Movexa
             </button>
           </motion.div>
@@ -270,14 +271,14 @@ export default function HomeLanding() {
                 onClick={() =>
                   handleBookNow(cat.id === "all" ? undefined : cat.id)
                 }
-                className="group min-w-[260px] sm:min-w-[290px] snap-start rounded-3xl bg-zinc-900 border border-zinc-800 p-6 flex flex-col justify-between transition-all duration-300 hover:bg-white hover:text-zinc-950 hover:border-white cursor-pointer"
+                className="group min-w-[260px] sm:min-w-[290px] snap-start rounded-3xl bg-zinc-900 border border-zinc-800 p-6 flex flex-col justify-between transition-all duration-300 hover:bg-[#f5efe6] hover:text-[#171513] hover:border-[#d97757] cursor-pointer"
               >
                 <div>
                   <div className="flex items-center justify-between mb-6">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-800 text-white group-hover:bg-zinc-950 group-hover:text-white transition">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-800 text-[#d97757] group-hover:bg-[#d97757] group-hover:text-[#171513] transition">
                       <Icon className="h-6 w-6" />
                     </div>
-                    <span className="rounded-full bg-zinc-800 px-3 py-1 text-[11px] font-semibold text-zinc-300 group-hover:bg-zinc-200 group-hover:text-zinc-900 transition">
+                    <span className="rounded-full bg-zinc-800 px-3 py-1 text-[11px] font-semibold text-zinc-300 group-hover:bg-[#d97757]/15 group-hover:text-[#b85d40] transition">
                       {cat.tag}
                     </span>
                   </div>
@@ -287,7 +288,7 @@ export default function HomeLanding() {
                   </p>
                 </div>
 
-                <div className="mt-6 flex items-center gap-2 text-sm font-semibold">
+                <div className="mt-6 flex items-center gap-2 text-sm font-semibold text-[#d97757] group-hover:text-[#171513]">
                   <span>Book {cat.title}</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </div>
@@ -297,22 +298,22 @@ export default function HomeLanding() {
         </div>
 
         {/* Bottom Stats Bar */}
-        <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4 rounded-3xl bg-zinc-900/70 border border-zinc-800 p-6">
+        <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4 rounded-3xl bg-zinc-900/80 border border-zinc-800 p-6">
           <div className="flex items-center gap-4">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-zinc-950">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#d97757] text-[#171513]">
               <Layers className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xl font-extrabold text-white">6+ Categories</p>
+              <p className="text-xl font-extrabold text-[#f6f1e8]">6+ Categories</p>
               <p className="text-xs text-zinc-400">Personal & commercial fleet</p>
             </div>
           </div>
           <div className="flex items-center gap-4">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-zinc-950">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#d4a373] text-[#171513]">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xl font-extrabold text-white">
+              <p className="text-xl font-extrabold text-[#f6f1e8]">
                 10+ Vehicle Types
               </p>
               <p className="text-xs text-zinc-400">
@@ -321,11 +322,11 @@ export default function HomeLanding() {
             </div>
           </div>
           <div className="flex items-center gap-4">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-zinc-950">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#7a9e7e] text-[#171513]">
               <Clock className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xl font-extrabold text-white">
+              <p className="text-xl font-extrabold text-[#f6f1e8]">
                 24/7 Availability
               </p>
               <p className="text-xs text-zinc-400">

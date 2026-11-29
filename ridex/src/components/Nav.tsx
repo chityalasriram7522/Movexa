@@ -103,11 +103,11 @@ export default function Nav({ onOpenAuth }: NavProps) {
       <header className="fixed top-4 left-0 right-0 z-40 px-4">
         <nav className="mx-auto max-w-6xl rounded-full bg-zinc-950/85 backdrop-blur-xl border border-zinc-800/90 px-4 sm:px-6 py-3 flex items-center justify-between shadow-2xl">
           <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-zinc-950 transition-transform group-hover:scale-105">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#d97757] text-[#171513] transition-transform group-hover:scale-105 shadow-md shadow-[#d97757]/20">
               <Car className="h-5 w-5" />
             </div>
-            <span className="text-lg font-extrabold tracking-tight text-white">
-              Move<span className="text-zinc-400">xa</span>
+            <span className="text-lg font-extrabold tracking-tight text-[#f6f1e8]">
+              Move<span className="text-[#d97757]">xa</span>
             </span>
           </Link>
 
@@ -179,7 +179,7 @@ export default function Nav({ onOpenAuth }: NavProps) {
             {!user ? (
               <button
                 onClick={triggerLogin}
-                className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-zinc-950 hover:bg-zinc-200 transition cursor-pointer"
+                className="rounded-full bg-[#d97757] px-5 py-2 text-sm font-semibold text-[#171513] hover:bg-[#e48668] transition cursor-pointer shadow-md shadow-[#d97757]/20"
               >
                 Login
               </button>
