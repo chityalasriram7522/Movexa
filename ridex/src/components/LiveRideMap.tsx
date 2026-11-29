@@ -11,14 +11,7 @@ import {
   useMap,
 } from "react-leaflet";
 import axios from "axios";
-import {
-  Plus,
-  Minus,
-  ChevronUp,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
+import { Plus, Minus } from "lucide-react";
 
 interface LiveRideMapProps {
   bookingStatus: string;
@@ -46,82 +39,28 @@ function FitLiveBounds({ points }: { points: [number, number][] }) {
   return null;
 }
 
-function CustomMapNavigationControls() {
+function CustomZoomControls() {
   const map = useMap();
-  const panStep = 120;
-
   return (
-    <div className="absolute right-3.5 bottom-6 z-[400] flex flex-col items-center gap-1.5 select-none">
-      {/* Pan D-Pad: Top, Left, Right, Down */}
-      <div className="grid grid-cols-3 gap-1 p-1.5 rounded-2xl glass-map-panel shadow-xl">
-        <div />
-        <button
-          type="button"
-          onClick={() => map.panBy([0, -panStep], { animate: true })}
-          aria-label="Pan up"
-          title="Pan Top (↑)"
-          className="flex h-7 w-7 items-center justify-center rounded-xl glass-map-btn cursor-pointer"
-        >
-          <ChevronUp className="h-4 w-4" />
-        </button>
-        <div />
-
-        <button
-          type="button"
-          onClick={() => map.panBy([-panStep, 0], { animate: true })}
-          aria-label="Pan left"
-          title="Pan Left (←)"
-          className="flex h-7 w-7 items-center justify-center rounded-xl glass-map-btn cursor-pointer"
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </button>
-        <div className="flex items-center justify-center">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#5c7c6d] shadow-[0_0_8px_#5c7c6d]" />
-        </div>
-        <button
-          type="button"
-          onClick={() => map.panBy([panStep, 0], { animate: true })}
-          aria-label="Pan right"
-          title="Pan Right (→)"
-          className="flex h-7 w-7 items-center justify-center rounded-xl glass-map-btn cursor-pointer"
-        >
-          <ChevronRight className="h-4 w-4" />
-        </button>
-
-        <div />
-        <button
-          type="button"
-          onClick={() => map.panBy([0, panStep], { animate: true })}
-          aria-label="Pan down"
-          title="Pan Down (↓)"
-          className="flex h-7 w-7 items-center justify-center rounded-xl glass-map-btn cursor-pointer"
-        >
-          <ChevronDown className="h-4 w-4" />
-        </button>
-        <div />
-      </div>
-
-      {/* Zoom In & Out */}
-      <div className="flex items-center gap-1 p-1 rounded-xl glass-map-panel shadow-xl">
-        <button
-          type="button"
-          onClick={() => map.zoomIn()}
-          aria-label="Zoom in"
-          title="Zoom in (+)"
-          className="flex h-7 w-7 items-center justify-center rounded-lg glass-map-btn font-bold cursor-pointer"
-        >
-          <Plus className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          onClick={() => map.zoomOut()}
-          aria-label="Zoom out"
-          title="Zoom out (-)"
-          className="flex h-7 w-7 items-center justify-center rounded-lg glass-map-btn font-bold cursor-pointer"
-        >
-          <Minus className="h-4 w-4" />
-        </button>
-      </div>
+    <div className="absolute right-3.5 bottom-6 z-[400] flex flex-col gap-1.5 shadow-xl">
+      <button
+        type="button"
+        onClick={() => map.zoomIn()}
+        aria-label="Zoom in"
+        title="Zoom in (+)"
+        className="flex h-8 w-8 items-center justify-center rounded-xl clay-card text-[#262b29] font-bold hover:scale-105 active:scale-95 transition cursor-pointer"
+      >
+        <Plus className="h-4 w-4" />
+      </button>
+      <button
+        type="button"
+        onClick={() => map.zoomOut()}
+        aria-label="Zoom out"
+        title="Zoom out (-)"
+        className="flex h-8 w-8 items-center justify-center rounded-xl clay-card text-[#262b29] font-bold hover:scale-105 active:scale-95 transition cursor-pointer"
+      >
+        <Minus className="h-4 w-4" />
+      </button>
     </div>
   );
 }
@@ -257,7 +196,7 @@ export default function LiveRideMap({
       />
 
       <FitLiveBounds points={boundsPoints} />
-      <CustomMapNavigationControls />
+      <CustomZoomControls />
 
       {routeCoords.length >= 2 && (
         <Polyline
