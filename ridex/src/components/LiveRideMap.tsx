@@ -51,6 +51,24 @@ export default function LiveRideMap({
   onRouteUpdate,
 }: LiveRideMapProps) {
   const [routeCoords, setRouteCoords] = useState<[number, number][]>([]);
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== "undefined"
+      ? document.documentElement.getAttribute("data-theme") === "dark"
+      : false
+  );
+
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setIsDark(
+        document.documentElement.getAttribute("data-theme") === "dark"
+      );
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => observer.disconnect();
+  }, []);
 
   const isStarted = bookingStatus === "started";
   const targetLat = isStarted ? dropLat : pickupLat;
@@ -142,7 +160,11 @@ export default function LiveRideMap({
     >
       <TileLayer
         attribution="&copy; CARTO"
-        url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+        url={
+          isDark
+            ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+            : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+        }
       />
 
       <FitLiveBounds points={boundsPoints} />
@@ -151,7 +173,7 @@ export default function LiveRideMap({
         <Polyline
           positions={routeCoords}
           pathOptions={{
-            color: "#5c7c6d",
+            color: isDark ? "#d18250" : "#5c7c6d",
             weight: 4.5,
             opacity: 0.95,
             dashArray: isStarted ? undefined : "8, 8",

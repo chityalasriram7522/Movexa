@@ -61,6 +61,24 @@ export default function SearchMap({
   ]);
   const [distanceKm, setDistanceKm] = useState<number>(0);
   const [durationMin, setDurationMin] = useState<number>(0);
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== "undefined"
+      ? document.documentElement.getAttribute("data-theme") === "dark"
+      : false
+  );
+
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setIsDark(
+        document.documentElement.getAttribute("data-theme") === "dark"
+      );
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => observer.disconnect();
+  }, []);
 
   const pickupIcon = useMemo(
     () =>
@@ -166,14 +184,22 @@ export default function SearchMap({
       >
         <TileLayer
           attribution="&copy; CARTO"
-          url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+          url={
+            isDark
+              ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+              : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+          }
         />
 
         <FitBounds points={routeCoords} />
 
         <Polyline
           positions={routeCoords}
-          pathOptions={{ color: "#5c7c6d", weight: 4.5, opacity: 0.95 }}
+          pathOptions={{
+            color: isDark ? "#d18250" : "#5c7c6d",
+            weight: 4.5,
+            opacity: 0.95,
+          }}
         />
 
         <Marker

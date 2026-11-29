@@ -11,13 +11,25 @@ export const metadata: Metadata = {
     "Multi-partner smart vehicle booking platform for bikes, autos, cars, loading vans, and trucks with real-time tracking and live fare estimation.",
 };
 
+const themeInitScript = `
+  try {
+    var saved = localStorage.getItem("movexa-theme");
+    if (saved === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  } catch (e) {}
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="min-h-full bg-[#d2d0ca] text-[#262b29] flex flex-col font-sans">
         <AppProviders>
           <InitUser />

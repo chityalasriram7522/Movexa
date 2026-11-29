@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
@@ -20,6 +20,8 @@ import {
   Briefcase,
   ShieldCheck,
   User as UserIcon,
+  Sun,
+  Moon,
 } from "lucide-react";
 import type { RootState } from "@/redux/store";
 import { clearUser } from "@/redux/userSlice";
@@ -30,6 +32,22 @@ interface NavProps {
   onOpenAuth?: () => void;
 }
 
+const subscribeTheme = (callback: () => void) => {
+  if (typeof document === "undefined") return () => {};
+  const observer = new MutationObserver(callback);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+  return () => observer.disconnect();
+};
+
+const getThemeSnapshot = () =>
+  typeof document !== "undefined" &&
+  document.documentElement.getAttribute("data-theme") === "dark";
+
+const getServerThemeSnapshot = () => false;
+
 export default function Nav({ onOpenAuth }: NavProps) {
   const user = useSelector((state: RootState) => state.user.user);
   const dispatch = useDispatch();
@@ -39,6 +57,22 @@ export default function Nav({ onOpenAuth }: NavProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
+  const isDark = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot
+  );
+
+  const toggleTheme = () => {
+    const next = !isDark;
+    if (next) {
+      document.documentElement.setAttribute("data-theme", "dark");
+      localStorage.setItem("movexa-theme", "dark");
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+      localStorage.setItem("movexa-theme", "light");
+    }
+  };
 
   useEffect(() => {
     if (user?.role !== "partner") return;
@@ -176,6 +210,29 @@ export default function Nav({ onOpenAuth }: NavProps) {
 
           {/* Right Controls */}
           <div className="flex items-center gap-2">
+            {/* Tactile Light / Dark Hardware Switch */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? "Switch to Light Theme" : "Switch to Dark Theme"}
+              title={isDark ? "Light Tactile Theme" : "Dark Hardware Theme"}
+              className="relative flex h-9 w-16 items-center rounded-full clay-well p-1 transition cursor-pointer"
+            >
+              <span
+                className={`flex h-7 w-7 items-center justify-center rounded-full transition-transform duration-300 ${
+                  isDark
+                    ? "translate-x-7 clay-sage"
+                    : "translate-x-0 clay-pill text-[#5c7c6d]"
+                }`}
+              >
+                {isDark ? (
+                  <Moon className="h-3.5 w-3.5" />
+                ) : (
+                  <Sun className="h-3.5 w-3.5" />
+                )}
+              </span>
+            </button>
+
             {!user ? (
               <button
                 onClick={triggerLogin}

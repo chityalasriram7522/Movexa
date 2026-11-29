@@ -117,7 +117,7 @@ export default function HomeLanding() {
                 <path
                   d="M 60 0 L 0 0 0 60"
                   fill="none"
-                  stroke="#bebbb2"
+                  className="hero-grid-line"
                   strokeWidth="1"
                 />
               </pattern>
@@ -126,8 +126,8 @@ export default function HomeLanding() {
             <path
               d="M -50 520 Q 280 420 460 360 T 920 260 T 1280 120"
               fill="none"
-              stroke="#7e978b"
-              strokeOpacity="0.55"
+              className="hero-route-line"
+              strokeOpacity="0.6"
               strokeWidth="3.5"
               strokeDasharray="10 8"
             />

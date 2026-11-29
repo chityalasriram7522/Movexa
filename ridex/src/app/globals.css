@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
 @theme {
-  /* Remap zinc scale to warm tactile stone & charcoal-ink for seamless contrast */
   --color-zinc-950: #d5d3cd;
   --color-zinc-900: #eceae3;
   --color-zinc-800: #c3c0b7;
@@ -14,7 +13,6 @@
   --color-zinc-100: #242927;
   --color-zinc-50: #232826;
 
-  /* Botanical Sage, Slate & Soft Lavender status tokens */
   --color-emerald-400: #5c7c6d;
   --color-emerald-500: #7e978b;
   --color-amber-300: #70848d;
@@ -44,9 +42,10 @@ body {
   color: var(--foreground);
   font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Tactile Neumorphic / Claymorphic Surfaces */
+/* Light Theme Tactile Claymorphic Surfaces (Image 1) */
 .clay-card {
   background: linear-gradient(145deg, #f2f0ea, #e5e2da);
   border: 1px solid rgba(255, 255, 255, 0.72);
@@ -134,6 +133,190 @@ body {
     inset 2px 2px 5px rgba(92, 90, 82, 0.12);
 }
 
+/* ============================================================================
+   DARK THEME — Vintage Tactile Hardware Slate, Burnt Copper & Ivory (Image 2)
+   ============================================================================ */
+html[data-theme="dark"] {
+  --background: #1e2528;
+  --foreground: #ede7d9;
+}
+
+html[data-theme="dark"] body {
+  background: radial-gradient(
+      circle at 18% 8%,
+      rgba(208, 128, 79, 0.1),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 85% 90%,
+      rgba(112, 132, 141, 0.12),
+      transparent 50%
+    ),
+    #1e2528;
+  color: #ede7d9;
+}
+
+html[data-theme="dark"] .clay-card {
+  background: linear-gradient(145deg, #2d363a, #232b2f);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    10px 10px 22px rgba(9, 12, 14, 0.58),
+    -4px -4px 12px rgba(58, 70, 76, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme="dark"] .clay-well {
+  background: #181e21;
+  border: 1px solid rgba(64, 76, 82, 0.65);
+  box-shadow:
+    inset 3px 3px 8px rgba(7, 10, 12, 0.68),
+    inset -2px -2px 6px rgba(56, 68, 74, 0.22);
+}
+
+html[data-theme="dark"] .clay-sage {
+  background: linear-gradient(180deg, #d18250 0%, #b56536 100%);
+  color: #fff9f0;
+  border: 1px solid rgba(255, 224, 194, 0.28);
+  box-shadow:
+    0 8px 18px rgba(10, 12, 14, 0.45),
+    inset 0 1px 1px rgba(255, 232, 210, 0.4),
+    inset 0 -2px 0 rgba(120, 62, 28, 0.45);
+}
+html[data-theme="dark"] .clay-sage:hover {
+  background: linear-gradient(180deg, #dc8c59 0%, #c06e3e 100%);
+}
+
+html[data-theme="dark"] .clay-pale-sage {
+  background: linear-gradient(180deg, #ede6d6 0%, #ddd4c0 100%);
+  color: #202629;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    6px 6px 14px rgba(8, 10, 12, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -2px 0 rgba(154, 144, 124, 0.35);
+}
+
+html[data-theme="dark"] .clay-slate {
+  background: linear-gradient(180deg, #435157 0%, #323d42 100%);
+  color: #ede7d9;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 7px 16px rgba(8, 10, 12, 0.48),
+    inset 0 1px 1px rgba(255, 255, 255, 0.18),
+    inset 0 -2px 0 rgba(18, 22, 24, 0.45);
+}
+html[data-theme="dark"] .clay-slate:hover {
+  background: linear-gradient(180deg, #4b5a61 0%, #38444a 100%);
+}
+
+html[data-theme="dark"] .clay-lavender {
+  background: linear-gradient(180deg, #c98a5b 0%, #a96c40 100%);
+  color: #fff9f0;
+  border: 1px solid rgba(255, 226, 198, 0.3);
+  box-shadow:
+    0 0 0 4px rgba(208, 128, 79, 0.25),
+    0 6px 14px rgba(8, 10, 12, 0.45),
+    inset 0 1px 1px rgba(255, 232, 210, 0.35);
+}
+
+html[data-theme="dark"] .clay-pill {
+  background: linear-gradient(180deg, #343e43 0%, #273034 100%);
+  color: #ede7d9;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    4px 4px 10px rgba(8, 10, 12, 0.45),
+    -2px -2px 6px rgba(62, 74, 80, 0.18),
+    inset 0 -1px 0 rgba(15, 18, 20, 0.35);
+}
+
+html[data-theme="dark"] .clay-focus:focus {
+  outline: none;
+  border-color: #d0804f;
+  box-shadow:
+    0 0 0 4px rgba(208, 128, 79, 0.3),
+    inset 2px 2px 6px rgba(7, 10, 12, 0.55);
+}
+
+/* Dark theme automatic surface & text harmony across all routes */
+html[data-theme="dark"] .bg-\[\#d2d0ca\] {
+  background-color: #1e2528 !important;
+}
+html[data-theme="dark"] .from-\[\#d2d0ca\]\/60 {
+  --tw-gradient-from: rgba(30, 37, 40, 0.65) !important;
+}
+html[data-theme="dark"] .to-\[\#d2d0ca\] {
+  --tw-gradient-to: #1e2528 !important;
+}
+html[data-theme="dark"] .bg-\[\#eceae3\] {
+  background-color: #252d31 !important;
+}
+html[data-theme="dark"] .bg-\[\#dfddd6\] {
+  background-color: #1a2023 !important;
+}
+html[data-theme="dark"] .bg-\[\#e2dfd8\] {
+  background-color: #1b2225 !important;
+}
+html[data-theme="dark"] .bg-\[\#e5e2da\] {
+  background-color: #283135 !important;
+}
+html[data-theme="dark"] .bg-\[\#dedcd5\] {
+  background-color: #181e21 !important;
+}
+html[data-theme="dark"] .hover\:bg-\[\#e1dfd7\]:hover {
+  background-color: #313b40 !important;
+}
+html[data-theme="dark"] .border-\[\#c3c0b7\] {
+  border-color: #384348 !important;
+}
+
+html[data-theme="dark"] .text-\[\#262b29\],
+html[data-theme="dark"] .text-\[\#252a28\],
+html[data-theme="dark"] .text-\[\#282e2c\],
+html[data-theme="dark"] .text-\[\#2f3532\],
+html[data-theme="dark"] .text-\[\#333936\] {
+  color: #ede7d9 !important;
+}
+
+/* Preserve dark ink inside ivory cards (clay-pale-sage) */
+html[data-theme="dark"] .clay-pale-sage,
+html[data-theme="dark"] .clay-pale-sage .text-\[\#262b29\],
+html[data-theme="dark"] .clay-pale-sage .text-\[\#4a514e\],
+html[data-theme="dark"] .clay-pale-sage .text-\[\#4c534f\] {
+  color: #202629 !important;
+}
+
+html[data-theme="dark"] .text-\[\#3d4340\],
+html[data-theme="dark"] .text-\[\#4a514e\],
+html[data-theme="dark"] .text-\[\#4c534f\],
+html[data-theme="dark"] .text-\[\#47524e\],
+html[data-theme="dark"] .text-\[\#555b57\],
+html[data-theme="dark"] .text-\[\#666c68\],
+html[data-theme="dark"] .text-\[\#7c827e\] {
+  color: #a9b4b7 !important;
+}
+
+html[data-theme="dark"] .text-\[\#5c7c6d\] {
+  color: #d88956 !important;
+}
+html[data-theme="dark"] .text-\[\#687c85\] {
+  color: #93aab3 !important;
+}
+
+html[data-theme="dark"] .bg-\[\#eed8d5\] {
+  background-color: #3a2321 !important;
+}
+html[data-theme="dark"] .text-\[\#8a3f37\],
+html[data-theme="dark"] .text-\[\#9d534b\] {
+  color: #f0a197 !important;
+}
+
+html[data-theme="dark"] .bg-\[\#d7e2da\] {
+  background-color: #21342c !important;
+}
+html[data-theme="dark"] .text-\[\#3b5748\] {
+  color: #9cc9b1 !important;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -145,4 +328,21 @@ body {
 .leaflet-container {
   font-family: inherit;
   background: #d5d3cd;
+}
+
+html[data-theme="dark"] .leaflet-container {
+  background: #181e21;
+}
+
+.hero-grid-line {
+  stroke: #bebbb2;
+}
+html[data-theme="dark"] .hero-grid-line {
+  stroke: #2d373c;
+}
+.hero-route-line {
+  stroke: #7e978b;
+}
+html[data-theme="dark"] .hero-route-line {
+  stroke: #d18250;
 }
