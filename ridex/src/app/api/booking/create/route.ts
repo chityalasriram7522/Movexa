@@ -151,6 +151,12 @@ export async function POST(req: NextRequest) {
     const finalMobile =
       userMobileNumber || currentUser?.mobileNumber || "9876543210";
 
+    const isFleetDriver =
+      isFleetAssigned ||
+      driver?.email === "fleet@movexa.com" ||
+      driver?.name?.toLowerCase().includes("fleet") ||
+      vehicle?.number?.startsWith("MOVEXA-");
+
     const booking = await Booking.create({
       user: session.user.id,
       driver: driver._id,
@@ -168,9 +174,9 @@ export async function POST(req: NextRequest) {
       fare: Math.round(Number(fare)),
       userMobileNumber: String(finalMobile),
       driverMobileNumber: driver.mobileNumber || "9876543210",
-      bookingStatus: isFleetAssigned ? "awaiting_payment" : "requested",
+      bookingStatus: isFleetDriver ? "awaiting_payment" : "requested",
       paymentStatus: "pending",
-      paymentDeadline: isFleetAssigned
+      paymentDeadline: isFleetDriver
         ? new Date(Date.now() + 10 * 60 * 1000)
         : undefined,
     });
@@ -182,7 +188,7 @@ export async function POST(req: NextRequest) {
       .lean();
 
     // Notify driver or user via socket
-    if (isFleetAssigned) {
+    if (isFleetDriver) {
       await emitSocketEvent("accept-booking", session.user.id, {
         bookingId: booking._id.toString(),
         bookingStatus: "awaiting_payment",
@@ -193,7 +199,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(
       {
-        message: isFleetAssigned
+        message: isFleetDriver
           ? "Fleet partner assigned and accepted! Proceed to payment."
           : "Ride requested",
         booking: populated,

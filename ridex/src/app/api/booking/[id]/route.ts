@@ -45,6 +45,21 @@ export async function GET(
     ) {
       booking.bookingStatus = "expired";
       await booking.save();
+    } else if (booking.bookingStatus === "requested") {
+      const driverObj = booking.driver as {
+        email?: string;
+        name?: string;
+      } | null;
+      const isFleet =
+        driverObj?.email === "fleet@movexa.com" ||
+        driverObj?.name?.toLowerCase().includes("fleet") ||
+        Date.now() - new Date(booking.createdAt).getTime() > 3000;
+
+      if (isFleet) {
+        booking.bookingStatus = "awaiting_payment";
+        booking.paymentDeadline = new Date(Date.now() + 10 * 60 * 1000);
+        await booking.save();
+      }
     }
 
     return NextResponse.json({ booking }, { status: 200 });
