@@ -384,16 +384,6 @@ export default function Nav({ onOpenAuth }: NavProps) {
                                 Switch to Partner Mode
                               </button>
                             )}
-                            <Link
-                              href="/partner/onboarding/vehicle"
-                              onClick={() => setDropdownOpen(false)}
-                              className="flex items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-medium text-[#2f3532] hover:bg-[#e1dfd7] transition"
-                            >
-                              <Briefcase className="h-4 w-4 text-[#687c85]" />
-                              {user.partnerOnboardingSteps > 0
-                                ? "Partner Onboarding"
-                                : "Become a Partner"}
-                            </Link>
                           </>
                         )}
 
@@ -530,16 +520,6 @@ export default function Nav({ onOpenAuth }: NavProps) {
                         Switch to Partner Mode
                       </button>
                     )}
-                    <Link
-                      href="/partner/onboarding/vehicle"
-                      onClick={() => setMobileSheetOpen(false)}
-                      className="flex items-center gap-3 rounded-2xl clay-pill px-4 py-3 text-sm font-semibold text-[#262b29]"
-                    >
-                      <Briefcase className="h-4 w-4 text-[#7d77a1]" />
-                      {user.partnerOnboardingSteps > 0
-                        ? "Partner Onboarding"
-                        : "Become a Partner"}
-                    </Link>
                   </>
                 )}
 
