@@ -255,7 +255,7 @@ export default function HomeLanding() {
             </h2>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex lg:hidden items-center gap-2.5">
             <button
               onClick={() => scrollSlider("left")}
               aria-label="Scroll left"
@@ -275,7 +275,7 @@ export default function HomeLanding() {
 
         <div
           ref={sliderRef}
-          className="flex gap-5 overflow-x-auto no-scrollbar pb-5 pt-2 px-1 snap-x"
+          className="flex gap-5 overflow-x-auto no-scrollbar py-6 px-4 -mx-4 snap-x snap-mandatory scroll-px-4 lg:mx-0 lg:px-0 lg:py-3 lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible"
         >
           {CATEGORIES.map((cat, idx) => {
             const Icon = cat.icon;
@@ -289,7 +289,7 @@ export default function HomeLanding() {
                 onClick={() =>
                   handleBookNow(cat.id === "all" ? undefined : cat.id)
                 }
-                className={`group min-w-[260px] sm:min-w-[290px] snap-start rounded-3xl ${cat.tone} p-6 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 cursor-pointer`}
+                className={`group min-w-[260px] sm:min-w-[270px] lg:min-w-0 snap-start rounded-3xl ${cat.tone} p-5 xl:p-6 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 cursor-pointer`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-6">
