@@ -150,6 +150,14 @@ io.on("connection", (socket) => {
   });
 });
 
+app.use((err, _req, res, _next) => {
+  if (err?.type === "entity.parse.failed" || err instanceof SyntaxError) {
+    return res.status(400).json({ message: "Invalid JSON payload" });
+  }
+  console.error("Unhandled socket-server error:", err);
+  return res.status(500).json({ message: "Internal server error" });
+});
+
 connectDB().then(() => {
   server.listen(PORT, () => {
     console.log(`Movexa Socket Server listening on port ${PORT}`);
