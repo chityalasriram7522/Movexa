@@ -19,6 +19,14 @@ interface RideChatProps {
   disabled?: boolean;
 }
 
+function sortMessagesAscending(list: ChatMessageItem[]): ChatMessageItem[] {
+  return [...list].sort((a, b) => {
+    const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+    const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+    return timeA - timeB;
+  });
+}
+
 export default function RideChat({
   bookingId,
   role,
@@ -36,7 +44,7 @@ export default function RideChat({
     const loadMessages = async () => {
       try {
         const { data } = await axios.get(`/api/chat/${bookingId}`);
-        setMessages(data.messages || []);
+        setMessages(sortMessagesAscending(data.messages || []));
       } catch {
         // ignore initial load error
       }
@@ -51,7 +59,7 @@ export default function RideChat({
       setDriverTyping(false);
       setMessages((prev) => {
         if (msg._id && prev.some((m) => m._id === msg._id)) return prev;
-        return [...prev, msg];
+        return sortMessagesAscending([...prev, msg]);
       });
     };
 
@@ -69,22 +77,37 @@ export default function RideChat({
     const clean = (textToSend ?? input).trim();
     if (!clean || sending || disabled) return;
 
+    const tempId = `temp-${messages.length + 1}`;
+    const optimisticMessage: ChatMessageItem = {
+      _id: tempId,
+      bookingId,
+      sender: role,
+      text: clean,
+    };
+
+    // Optimistic UI update: immediately show user's message at the bottom
+    setMessages((prev) => [...prev, optimisticMessage]);
+    if (!textToSend) setInput("");
+    setSuggestions([]);
     setSending(true);
+
     try {
       const { data } = await axios.post(`/api/chat/${bookingId}`, {
         text: clean,
       });
+
       const saved: ChatMessageItem = data.message;
       const socket = getSocket();
       socket.emit("chat-message", saved);
-      setMessages((prev) => {
-        if (saved._id && prev.some((m) => m._id === saved._id)) return prev;
-        return [...prev, saved];
-      });
-      if (!textToSend) setInput("");
-      setSuggestions([]);
 
-      // If auto-reply is generated, show natural typing indicator then reveal
+      // Replace optimistic message with saved DB message
+      setMessages((prev) =>
+        sortMessagesAscending(
+          prev.map((m) => (m._id === tempId ? saved : m))
+        )
+      );
+
+      // If partner auto-reply is generated, show typing indicator then reveal below user's message
       if (data.autoReply) {
         setDriverTyping(true);
         setTimeout(() => {
@@ -96,12 +119,12 @@ export default function RideChat({
             ) {
               return prev;
             }
-            return [...prev, data.autoReply];
+            return sortMessagesAscending([...prev, data.autoReply]);
           });
-        }, 850);
+        }, 750);
       }
     } catch {
-      // ignore send failure
+      // Keep optimistic message or handle error
     } finally {
       setSending(false);
     }
@@ -115,13 +138,8 @@ export default function RideChat({
     }
     setLoadingSuggestions(true);
     try {
-      const lastFromOther = [...messages]
-        .reverse()
-        .find((m) => m.sender !== role)?.text;
-
       const { data } = await axios.post("/api/chat/ai-suggestions", {
         role,
-        lastMessage: lastFromOther || "",
       });
       setSuggestions(data.suggestions || []);
     } catch {

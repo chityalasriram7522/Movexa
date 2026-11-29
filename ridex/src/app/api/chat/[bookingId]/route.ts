@@ -27,7 +27,19 @@ function generateAiDriverResponse(
     lower.includes("eta") ||
     lower.includes("track")
   ) {
-    return `I am on my way to ${shortPickup}! Riding your ${vehicleModel || "Movexa ride"}, arriving in about 1-2 minutes.`;
+    return `I am about 1-2 minutes away riding your ${vehicleModel || "Movexa ride"}, heading directly to ${shortPickup}!`;
+  }
+
+  if (
+    lower.includes("pickup") ||
+    lower.includes("gate") ||
+    lower.includes("here") ||
+    lower.includes("standing") ||
+    lower.includes("outside") ||
+    lower.includes("entrance") ||
+    lower.includes("spot")
+  ) {
+    return `Got it! I see your pickup spot at ${shortPickup} and will pull up right beside you.`;
   }
 
   if (
@@ -57,21 +69,11 @@ function generateAiDriverResponse(
     return "No problem at all! Take your time, I will wait at the designated pickup spot.";
   }
 
-  if (
-    lower.includes("gate") ||
-    lower.includes("here") ||
-    lower.includes("standing") ||
-    lower.includes("outside") ||
-    lower.includes("entrance")
-  ) {
-    return `Understood! I will look out for you right at ${shortPickup}.`;
-  }
-
   if (lower.includes("ok") || lower.includes("thanks") || lower.includes("thank")) {
     return "You're welcome! See you shortly.";
   }
 
-  return `Received your message: "${userText}". I am on route to ${shortPickup} and will arrive shortly!`;
+  return `Got your message: "${userText}". I am on route to ${shortPickup} and will arrive shortly!`;
 }
 
 export async function GET(
@@ -166,6 +168,10 @@ export async function POST(
       text,
     });
 
+    // Notify other real partner via socket (if not fleet)
+    const recipientId =
+      sender === "user" ? booking.driver.toString() : booking.user.toString();
+
     // 2. If passenger sent the message, check if driver is a fleet partner or if auto-reply should respond
     let autoReplyMessage = null;
     if (sender === "user") {
@@ -183,15 +189,20 @@ export async function POST(
           booking.pickupAddress
         );
 
+        // Created with slight delay timestamp to ensure strict chronological ordering
         autoReplyMessage = await ChatMessage.create({
           bookingId,
           sender: "driver",
           text: replyText,
+          createdAt: new Date(Date.now() + 50),
         });
-
-        // Broadcast to user socket
-        await emitSocketEvent("chat-message", booking.user.toString(), autoReplyMessage);
+      } else {
+        // Broadcast to real driver socket
+        await emitSocketEvent("chat-message", recipientId, message);
       }
+    } else {
+      // Broadcast real driver message to user
+      await emitSocketEvent("chat-message", recipientId, message);
     }
 
     return NextResponse.json(
