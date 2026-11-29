@@ -72,9 +72,7 @@ export default function LiveRideMap({
 
   const geoapifyKey = process.env.NEXT_PUBLIC_GEOAPIFY_API_KEY;
   const tileUrl = geoapifyKey
-    ? isDark
-      ? `https://maps.geoapify.com/v1/tile/dark-matter-yellow-roads/{z}/{x}/{y}.png?apiKey=${geoapifyKey}`
-      : `https://maps.geoapify.com/v1/tile/osm-bright/{z}/{x}/{y}.png?apiKey=${geoapifyKey}`
+    ? `https://maps.geoapify.com/v1/tile/osm-bright/{z}/{x}/{y}.png?apiKey=${geoapifyKey}`
     : "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
   const isStarted = bookingStatus === "started";

@@ -54,6 +54,7 @@ function CheckoutContent() {
 
   const vehicleId = searchParams.get("vehicleId") || "";
   const driverId = searchParams.get("driverId") || "";
+  const vehicleType = searchParams.get("vehicleType") || "bike";
   const driverName = searchParams.get("driverName") || "Movexa Partner";
   const vehicleModel = searchParams.get("vehicleModel") || "";
   const vehicleNumber = searchParams.get("vehicleNumber") || "";
@@ -137,6 +138,7 @@ function CheckoutContent() {
       const { data } = await axios.post("/api/booking/create", {
         driverId,
         vehicleId,
+        vehicleType,
         pickupAddress,
         dropAddress,
         pickupLat,
@@ -147,7 +149,11 @@ function CheckoutContent() {
         userMobileNumber,
       });
       setBookingId(data.booking._id);
-      setStage("requested");
+      if (data.booking.bookingStatus === "awaiting_payment") {
+        setStage("awaiting_payment");
+      } else {
+        setStage("requested");
+      }
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         const activeId = err.response?.data?.activeBookingId;

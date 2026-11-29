@@ -63,20 +63,16 @@ function InnerMap({
   lat,
   lon,
   kind,
-  isDark,
   onLocationChange,
 }: {
   lat: number;
   lon: number;
   kind: "pickup" | "drop";
-  isDark: boolean;
   onLocationChange: (lat: number, lon: number) => void;
 }) {
   const geoapifyKey = process.env.NEXT_PUBLIC_GEOAPIFY_API_KEY;
   const tileUrl = geoapifyKey
-    ? isDark
-      ? `https://maps.geoapify.com/v1/tile/dark-matter-yellow-roads/{z}/{x}/{y}.png?apiKey=${geoapifyKey}`
-      : `https://maps.geoapify.com/v1/tile/osm-bright/{z}/{x}/{y}.png?apiKey=${geoapifyKey}`
+    ? `https://maps.geoapify.com/v1/tile/osm-bright/{z}/{x}/{y}.png?apiKey=${geoapifyKey}`
     : "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
   const pinIcon = useMemo(() => {
@@ -151,23 +147,6 @@ function ModalDialogBody({
   const [suggestions, setSuggestions] = useState<GeoSuggestion[]>([]);
   const [searching, setSearching] = useState(false);
   const [gpsLoading, setGpsLoading] = useState(false);
-
-  const [isDark, setIsDark] = useState(() =>
-    typeof document !== "undefined"
-      ? document.documentElement.getAttribute("data-theme") === "dark"
-      : false
-  );
-
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setIsDark(document.documentElement.getAttribute("data-theme") === "dark");
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
-    return () => observer.disconnect();
-  }, []);
 
   const reverseGeocode = useCallback(async (lat: number, lon: number) => {
     setLoadingAddress(true);
@@ -266,11 +245,10 @@ function ModalDialogBody({
       <div className="p-4 sm:p-5 flex items-center justify-between border-b border-[#c3c0b7]/40 bg-[#dedcd5]/30">
         <div className="flex items-center gap-2.5">
           <div
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-              kind === "pickup"
-                ? "bg-[#5c7c6d]/15 text-[#5c7c6d]"
-                : "bg-[#c4685e]/15 text-[#c4685e]"
-            }`}
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${kind === "pickup"
+              ? "bg-[#5c7c6d]/15 text-[#5c7c6d]"
+              : "bg-[#c4685e]/15 text-[#c4685e]"
+              }`}
           >
             {kind === "pickup" ? (
               <MapPin className="h-4.5 w-4.5" />
@@ -351,7 +329,6 @@ function ModalDialogBody({
           lat={selectedLat}
           lon={selectedLon}
           kind={kind}
-          isDark={isDark}
           onLocationChange={handleLocationChange}
         />
 

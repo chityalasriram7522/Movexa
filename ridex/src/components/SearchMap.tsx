@@ -12,7 +12,7 @@ import {
   useMapEvents,
 } from "react-leaflet";
 import axios from "axios";
-import { MapPin, Navigation } from "lucide-react";
+import { MapPin, Navigation, Layers } from "lucide-react";
 
 interface SearchMapProps {
   pickupLat: number;
@@ -56,6 +56,8 @@ function MapClickHandler({
   return null;
 }
 
+type MapThemeStyle = "streets" | "clean" | "smooth";
+
 export default function SearchMap({
   pickupLat,
   pickupLon,
@@ -75,47 +77,36 @@ export default function SearchMap({
   const [activePinTarget, setActivePinTarget] = useState<"pickup" | "drop">(
     "pickup"
   );
-
-  const [isDark, setIsDark] = useState(() =>
-    typeof document !== "undefined"
-      ? document.documentElement.getAttribute("data-theme") === "dark"
-      : false
-  );
-
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setIsDark(
-        document.documentElement.getAttribute("data-theme") === "dark"
-      );
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
-    return () => observer.disconnect();
-  }, []);
+  const [mapStyle, setMapStyle] = useState<MapThemeStyle>("streets");
 
   const geoapifyKey = process.env.NEXT_PUBLIC_GEOAPIFY_API_KEY;
-  const tileUrl = geoapifyKey
-    ? isDark
-      ? `https://maps.geoapify.com/v1/tile/dark-matter-yellow-roads/{z}/{x}/{y}.png?apiKey=${geoapifyKey}`
-      : `https://maps.geoapify.com/v1/tile/osm-bright/{z}/{x}/{y}.png?apiKey=${geoapifyKey}`
-    : "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+  const tileUrl = useMemo(() => {
+    if (!geoapifyKey) return "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+    switch (mapStyle) {
+      case "clean":
+        return `https://maps.geoapify.com/v1/tile/klokantech-basic/{z}/{x}/{y}.png?apiKey=${geoapifyKey}`;
+      case "smooth":
+        return `https://maps.geoapify.com/v1/tile/osm-bright-smooth/{z}/{x}/{y}.png?apiKey=${geoapifyKey}`;
+      case "streets":
+      default:
+        return `https://maps.geoapify.com/v1/tile/osm-bright/{z}/{x}/{y}.png?apiKey=${geoapifyKey}`;
+    }
+  }, [geoapifyKey, mapStyle]);
 
   const pickupIcon = useMemo(
     () =>
       L.divIcon({
         className: "",
         html: `
-          <div style="position:relative;display:flex;align-items:center;justify-content:center;width:34px;height:34px;">
-            <div style="width:24px;height:24px;border-radius:9999px;background:#5c7c6d;border:3px solid #ffffff;box-shadow:0 4px 12px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;">
-              <div style="width:7px;height:7px;border-radius:9999px;background:#ffffff;"></div>
+          <div style="position:relative;display:flex;align-items:center;justify-content:center;width:36px;height:36px;">
+            <div style="width:26px;height:26px;border-radius:9999px;background:#2d8a5e;border:3px solid #ffffff;box-shadow:0 4px 14px rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;">
+              <div style="width:8px;height:8px;border-radius:9999px;background:#ffffff;"></div>
             </div>
-            <div style="position:absolute;bottom:1px;width:3px;height:7px;background:#5c7c6d;border-radius:1px;"></div>
+            <div style="position:absolute;bottom:0px;width:3px;height:8px;background:#2d8a5e;border-radius:1px;"></div>
           </div>
         `,
-        iconSize: [34, 34],
-        iconAnchor: [17, 34],
+        iconSize: [36, 36],
+        iconAnchor: [18, 36],
       }),
     []
   );
@@ -125,15 +116,15 @@ export default function SearchMap({
       L.divIcon({
         className: "",
         html: `
-          <div style="position:relative;display:flex;align-items:center;justify-content:center;width:34px;height:34px;">
-            <div style="width:24px;height:24px;border-radius:6px;background:#c4685e;border:3px solid #ffffff;box-shadow:0 4px 12px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;">
-              <div style="width:7px;height:7px;border-radius:2px;background:#ffffff;"></div>
+          <div style="position:relative;display:flex;align-items:center;justify-content:center;width:36px;height:36px;">
+            <div style="width:26px;height:26px;border-radius:6px;background:#e11d48;border:3px solid #ffffff;box-shadow:0 4px 14px rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;">
+              <div style="width:8px;height:8px;border-radius:2px;background:#ffffff;"></div>
             </div>
-            <div style="position:absolute;bottom:1px;width:3px;height:7px;background:#c4685e;border-radius:1px;"></div>
+            <div style="position:absolute;bottom:0px;width:3px;height:8px;background:#e11d48;border-radius:1px;"></div>
           </div>
         `,
-        iconSize: [34, 34],
-        iconAnchor: [17, 34],
+        iconSize: [36, 36],
+        iconAnchor: [18, 36],
       }),
     []
   );
@@ -211,7 +202,7 @@ export default function SearchMap({
   };
 
   return (
-    <div className="relative w-full h-full min-h-[340px] rounded-3xl overflow-hidden clay-card">
+    <div className="relative w-full h-full min-h-[340px] rounded-3xl overflow-hidden clay-card shadow-lg">
       <MapContainer
         center={[pickupLat, pickupLon]}
         zoom={13}
@@ -219,17 +210,30 @@ export default function SearchMap({
         zoomControl={false}
       >
         <TileLayer
+          key={tileUrl}
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, &copy; <a href="https://www.geoapify.com/">Geoapify</a>'
           url={tileUrl}
+          maxZoom={20}
         />
 
         <FitBounds points={routeCoords} />
         <MapClickHandler onMapClick={handleMapClick} />
 
+        {/* Outer glow route line */}
         <Polyline
           positions={routeCoords}
           pathOptions={{
-            color: isDark ? "#f39c12" : "#5c7c6d",
+            color: "#1e293b",
+            weight: 7,
+            opacity: 0.35,
+          }}
+        />
+
+        {/* Main high-visibility route line */}
+        <Polyline
+          positions={routeCoords}
+          pathOptions={{
+            color: "#2563eb",
             weight: 5,
             opacity: 0.95,
           }}
@@ -264,8 +268,8 @@ export default function SearchMap({
         </Marker>
       </MapContainer>
 
-      {/* Floating interactive toolbar to click/select pin on map */}
-      <div className="absolute top-3 left-3 z-[400] flex items-center gap-1.5 rounded-full clay-card p-1.5 shadow-lg backdrop-blur-md">
+      {/* Floating interactive toolbar: Tap map to set pin */}
+      <div className="absolute top-3 left-3 z-[400] flex items-center gap-1.5 rounded-full clay-card p-1.5 shadow-xl backdrop-blur-md">
         <span className="text-[10px] font-bold text-[#555b57] px-2 hidden sm:inline">
           Tap Map to Set:
         </span>
@@ -274,29 +278,59 @@ export default function SearchMap({
           onClick={() => setActivePinTarget("pickup")}
           className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
             activePinTarget === "pickup"
-              ? "clay-sage"
+              ? "bg-[#2d8a5e] text-white shadow-sm"
               : "clay-pill text-[#555b57]"
           }`}
         >
           <MapPin className="h-3 w-3" />
-          Pickup Pin
+          Pickup
         </button>
         <button
           type="button"
           onClick={() => setActivePinTarget("drop")}
           className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
             activePinTarget === "drop"
-              ? "bg-[#c4685e] text-white shadow-sm"
+              ? "bg-[#e11d48] text-white shadow-sm"
               : "clay-pill text-[#555b57]"
           }`}
         >
           <Navigation className="h-3 w-3" />
-          Drop Pin
+          Drop
+        </button>
+      </div>
+
+      {/* Floating Map Style Selector */}
+      <div className="absolute top-3 right-3 z-[400] flex items-center gap-1 rounded-full clay-card p-1 shadow-xl backdrop-blur-md">
+        <span className="flex items-center gap-1 text-[10px] font-bold text-[#555b57] px-1.5">
+          <Layers className="h-3 w-3 text-[#2563eb]" />
+        </span>
+        <button
+          type="button"
+          onClick={() => setMapStyle("streets")}
+          className={`rounded-full px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${
+            mapStyle === "streets"
+              ? "clay-sage"
+              : "text-[#555b57] hover:text-[#262b29]"
+          }`}
+        >
+          Streets
+        </button>
+        <button
+          type="button"
+          onClick={() => setMapStyle("clean")}
+          className={`rounded-full px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${
+            mapStyle === "clean"
+              ? "clay-sage"
+              : "text-[#555b57] hover:text-[#262b29]"
+          }`}
+        >
+          Clean
         </button>
       </div>
 
       {distanceKm > 0 && (
-        <div className="absolute bottom-4 left-4 z-[400] rounded-full clay-sage px-4 py-2 text-xs font-bold shadow-xl">
+        <div className="absolute bottom-4 left-4 z-[400] rounded-full clay-sage px-4 py-2 text-xs font-bold shadow-xl flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
           {distanceKm} km &bull; {durationMin} min ETA
         </div>
       )}

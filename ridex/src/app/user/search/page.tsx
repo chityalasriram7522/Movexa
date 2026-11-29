@@ -195,6 +195,29 @@ function SearchVehiclesContent() {
       ? VEHICLE_META_MAP[selectedCategory as VehicleType]
       : null;
 
+  const handleBookCategory = (type: VehicleType) => {
+    const meta = VEHICLE_META_MAP[type] || VEHICLE_META_MAP.bike;
+    const calculatedFare = calculateEstimatedFare(type, distanceKm);
+    const params = new URLSearchParams({
+      vehicleType: meta.id,
+      vehicleModel: `Movexa Priority ${meta.label}`,
+      vehicleNumber: `MOVEXA-${meta.id.toUpperCase()}-01`,
+      driverName: `Movexa Fleet ${meta.label} Partner`,
+      driverMobile: mobile || "9876543210",
+      pickup: pickupAddress,
+      drop: dropAddress,
+      pickupLat: String(pickupLat),
+      pickupLon: String(pickupLon),
+      dropLat: String(dropLat),
+      dropLon: String(dropLon),
+      distanceKm: String(distanceKm),
+      durationMin: String(durationMin),
+      fare: String(calculatedFare),
+      mobile,
+    });
+    router.push(`/user/checkout?${params.toString()}`);
+  };
+
   const handleBookVehicle = (v: NearbyVehicle) => {
     const calculatedFare = calculateEstimatedFare(
       v.type,
@@ -390,26 +413,42 @@ function SearchVehiclesContent() {
                         </div>
                       </div>
 
-                      <div className="text-right shrink-0">
-                        <p className="text-base font-extrabold flex items-center justify-end">
-                          {!cat.hasLive && (
-                            <span className="text-xs font-semibold mr-0.5 opacity-80">
-                              ~
-                            </span>
-                          )}
-                          <IndianRupee className="h-3.5 w-3.5" />
-                          {cat.displayFare}
-                        </p>
-                        <p
-                          className={`text-[10px] font-semibold ${active
-                            ? "text-white/80"
-                            : cat.hasLive
-                              ? "text-[#5c7c6d]"
-                              : "text-[#666c68]"
-                            }`}
-                        >
-                          {cat.hasLive ? "Live Fare" : "Est. Fare"}
-                        </p>
+                      <div className="flex items-center gap-2.5 shrink-0">
+                        <div className="text-right">
+                          <p className="text-base font-extrabold flex items-center justify-end">
+                            {!cat.hasLive && (
+                              <span className="text-xs font-semibold mr-0.5 opacity-80">
+                                ~
+                              </span>
+                            )}
+                            <IndianRupee className="h-3.5 w-3.5" />
+                            {cat.displayFare}
+                          </p>
+                          <p
+                            className={`text-[10px] font-semibold ${active
+                              ? "text-white/80"
+                              : cat.hasLive
+                                ? "text-[#5c7c6d]"
+                                : "text-[#666c68]"
+                              }`}
+                          >
+                            {cat.hasLive ? "Live Fare" : "Est. Fare"}
+                          </p>
+                        </div>
+
+                        {active && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleBookCategory(cat.id);
+                            }}
+                            className="rounded-xl bg-white text-[#262b29] px-3 py-1.5 text-xs font-bold shadow-md hover:bg-white/90 cursor-pointer flex items-center gap-1"
+                          >
+                            Book
+                            <ArrowRight className="h-3 w-3" />
+                          </button>
+                        )}
                       </div>
                     </button>
                   );
@@ -467,15 +506,15 @@ function SearchVehiclesContent() {
                   </div>
 
                   {/* Estimated Fare Breakdown for the selected category */}
-                  {activeCategoryMeta && (
-                    <div className="rounded-2xl clay-well p-4 space-y-2 text-xs">
+                  {activeCategoryMeta ? (
+                    <div className="rounded-2xl clay-well p-4 space-y-3.5">
                       <div className="flex items-center justify-between font-bold text-[#262b29]">
-                        <span className="inline-flex items-center gap-1.5">
-                          <Sparkles className="h-3.5 w-3.5 text-[#5c7c6d]" />
-                          Standard {activeCategoryMeta.label} Estimate ({distanceKm} km)
+                        <span className="inline-flex items-center gap-1.5 text-xs">
+                          <Sparkles className="h-4 w-4 text-[#5c7c6d]" />
+                          Standard {activeCategoryMeta.label} Fare ({distanceKm} km)
                         </span>
-                        <span className="text-sm font-extrabold text-[#5c7c6d] flex items-center">
-                          <IndianRupee className="h-3.5 w-3.5" />
+                        <span className="text-xl font-extrabold text-[#5c7c6d] flex items-center">
+                          <IndianRupee className="h-4 w-4" />
                           {calculateEstimatedFare(
                             activeCategoryMeta.id,
                             distanceKm
@@ -488,6 +527,50 @@ function SearchVehiclesContent() {
                         <span>Rate: ₹{activeCategoryMeta.pricePerKm}/km</span>
                         <span>&bull;</span>
                         <span>Wait: ₹{activeCategoryMeta.waitingCharge}/min</span>
+                        <span>&bull;</span>
+                        <span>Capacity: {activeCategoryMeta.capacity}</span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleBookCategory(activeCategoryMeta.id)}
+                        className="w-full flex items-center justify-center gap-2 rounded-2xl clay-sage py-3.5 text-sm font-bold shadow-lg hover:scale-[1.01] transition cursor-pointer"
+                      >
+                        Book {activeCategoryMeta.label} Priority Ride &bull; ₹
+                        {calculateEstimatedFare(
+                          activeCategoryMeta.id,
+                          distanceKm
+                        )}
+                        <ArrowRight className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5">
+                      <p className="text-xs font-bold text-[#555b57]">
+                        Choose any vehicle to book instant priority dispatch:
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {categorySummaries.map((cat) => (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() => handleBookCategory(cat.id)}
+                            className="flex items-center justify-between p-3 rounded-2xl clay-well hover:scale-[1.01] transition cursor-pointer text-left"
+                          >
+                            <div>
+                              <p className="text-xs font-extrabold text-[#262b29]">
+                                {cat.label}
+                              </p>
+                              <p className="text-[10px] text-[#555b57]">
+                                {cat.capacity}
+                              </p>
+                            </div>
+                            <span className="flex items-center gap-1 text-xs font-extrabold text-[#5c7c6d]">
+                              <IndianRupee className="h-3 w-3" />
+                              {cat.displayFare} &rarr;
+                            </span>
+                          </button>
+                        ))}
                       </div>
                     </div>
                   )}
