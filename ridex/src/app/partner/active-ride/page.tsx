@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import axios from "axios";
 import { motion } from "motion/react";
 import {
@@ -15,6 +16,7 @@ import {
   KeyRound,
   Loader2,
   CheckCircle2,
+  XCircle,
 } from "lucide-react";
 import Nav from "@/components/Nav";
 import RideChat from "@/components/RideChat";
@@ -89,6 +91,15 @@ export default function PartnerActiveRidePage() {
     const socket = getSocket();
     socket.emit("join-ride", booking._id);
 
+    const onCancelBooking = () => {
+      setBooking((prev) =>
+        prev ? { ...prev, bookingStatus: "cancelled" } : null
+      );
+    };
+
+    socket.on("cancel-booking", onCancelBooking);
+    socket.on("ride-cancelled", onCancelBooking);
+
     let watchId: number | null = null;
     if (typeof navigator !== "undefined" && "geolocation" in navigator) {
       watchId = navigator.geolocation.watchPosition(
@@ -108,6 +119,8 @@ export default function PartnerActiveRidePage() {
     }
 
     return () => {
+      socket.off("cancel-booking", onCancelBooking);
+      socket.off("ride-cancelled", onCancelBooking);
       if (
         watchId !== null &&
         typeof navigator !== "undefined" &&
@@ -234,6 +247,33 @@ export default function PartnerActiveRidePage() {
             an active ride.
           </p>
         </div>
+      </div>
+    );
+  }
+
+  if (booking.bookingStatus === "cancelled") {
+    return (
+      <div className="min-h-screen bg-[#d2d0ca] text-[#262b29] flex flex-col">
+        <Nav />
+        <main className="flex-1 mx-auto max-w-lg px-4 pt-36 text-center space-y-4">
+          <div className="inline-flex h-16 w-16 items-center justify-center rounded-3xl bg-[#3a2321] text-[#f0a197] border border-[#f0a197]/30 shadow-lg">
+            <XCircle className="h-8 w-8" />
+          </div>
+          <h1 className="text-2xl font-extrabold text-[#262b29]">
+            Ride Cancelled by Rider
+          </h1>
+          <p className="text-sm text-[#555b57]">
+            The customer has cancelled this ride booking. You are free to take new ride requests.
+          </p>
+          <div className="pt-3">
+            <Link
+              href="/partner/pending-requests"
+              className="inline-flex items-center gap-2 rounded-2xl clay-sage px-5 py-2.5 text-sm font-bold text-white transition hover:scale-105"
+            >
+              View New Requests
+            </Link>
+          </div>
+        </main>
       </div>
     );
   }

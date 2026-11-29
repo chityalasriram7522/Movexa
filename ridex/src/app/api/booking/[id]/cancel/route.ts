@@ -30,7 +30,7 @@ export async function POST(
     }
 
     if (
-      !["requested", "awaiting_payment"].includes(booking.bookingStatus)
+      !["requested", "awaiting_payment", "confirmed"].includes(booking.bookingStatus)
     ) {
       return NextResponse.json(
         { message: "Cannot cancel booking at this stage" },
@@ -41,9 +41,14 @@ export async function POST(
     booking.bookingStatus = "cancelled";
     await booking.save();
 
-    await emitSocketEvent("cancel-booking", booking.driver.toString(), {
-      bookingId: booking._id.toString(),
-    });
+    if (booking.driver) {
+      await emitSocketEvent("cancel-booking", booking.driver.toString(), {
+        bookingId: booking._id.toString(),
+      });
+      await emitSocketEvent("ride-cancelled", booking.driver.toString(), {
+        bookingId: booking._id.toString(),
+      });
+    }
 
     return NextResponse.json(
       { message: "Booking cancelled", booking },

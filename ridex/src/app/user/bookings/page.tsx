@@ -10,6 +10,8 @@ import {
   ArrowRight,
   Loader2,
   Car,
+  XCircle,
+  AlertTriangle,
 } from "lucide-react";
 import Nav from "@/components/Nav";
 
@@ -47,6 +49,36 @@ export default function UserBookingsPage() {
   const [filter, setFilter] = useState("all");
   const [bookings, setBookings] = useState<UserBookingItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [cancelModalBooking, setCancelModalBooking] = useState<UserBookingItem | null>(null);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState("");
+
+  const handleConfirmCancel = async () => {
+    if (!cancelModalBooking) return;
+    setCancelling(true);
+    setCancelError("");
+    try {
+      await axios.post(`/api/booking/${cancelModalBooking._id}/cancel`);
+      setBookings((prev) =>
+        prev.map((b) =>
+          b._id === cancelModalBooking._id
+            ? { ...b, bookingStatus: "cancelled" }
+            : b
+        )
+      );
+      setCancelModalBooking(null);
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        setCancelError(
+          err.response?.data?.message || "Failed to cancel booking"
+        );
+      } else {
+        setCancelError("Failed to cancel booking");
+      }
+    } finally {
+      setCancelling(false);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -163,7 +195,22 @@ export default function UserBookingsPage() {
                   </div>
                 </div>
 
-                <div className="flex justify-end">
+                <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+                  {["requested", "awaiting_payment", "confirmed"].includes(
+                    b.bookingStatus
+                  ) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCancelError("");
+                        setCancelModalBooking(b);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-2xl bg-[#3a2321] hover:bg-[#4d2c29] text-[#f0a197] border border-[#f0a197]/30 px-4 py-2 text-xs font-bold transition cursor-pointer hover:scale-[1.02] active:scale-95 shadow-sm"
+                    >
+                      <XCircle className="h-3.5 w-3.5" />
+                      Cancel Ride
+                    </button>
+                  )}
                   <Link
                     href={`/user/ride/${b._id}`}
                     className="inline-flex items-center gap-2 rounded-2xl clay-pill px-5 py-2 text-xs font-bold text-[#262b29] hover:scale-[1.02] transition"
@@ -177,6 +224,71 @@ export default function UserBookingsPage() {
           </div>
         )}
       </main>
+
+      {cancelModalBooking && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md rounded-3xl clay-card p-6 space-y-4 shadow-2xl border border-white/10 animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#3a2321] text-[#f0a197] border border-[#f0a197]/30 shrink-0">
+                <AlertTriangle className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-extrabold text-[#262b29]">
+                  Cancel Ride Booking?
+                </h3>
+                <p className="text-xs text-[#555b57]">
+                  No cancellation charges will be applied.
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl clay-well p-3 text-xs space-y-1">
+              <p className="text-[#262b29] font-bold">
+                {cancelModalBooking.vehicle?.vehicleModel || "Vehicle"} &bull; ₹
+                {cancelModalBooking.fare}
+              </p>
+              <p className="text-[#555b57] truncate">
+                Pickup: {cancelModalBooking.pickupAddress}
+              </p>
+            </div>
+
+            {cancelError && (
+              <p className="text-xs text-[#f0a197] font-semibold bg-[#3a2321] p-2.5 rounded-xl border border-[#f0a197]/30">
+                {cancelError}
+              </p>
+            )}
+
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setCancelModalBooking(null)}
+                disabled={cancelling}
+                className="rounded-2xl clay-pill px-4 py-2 text-xs font-bold text-[#262b29] hover:scale-[1.02] transition cursor-pointer"
+              >
+                Keep Ride
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmCancel}
+                disabled={cancelling}
+                className="inline-flex items-center gap-1.5 rounded-2xl bg-[#8a3f37] hover:bg-[#9d4c43] text-white px-4 py-2 text-xs font-bold transition cursor-pointer hover:scale-[1.02] active:scale-95 disabled:opacity-50 shadow-md"
+              >
+                {cancelling ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Cancelling...
+                  </>
+                ) : (
+                  <>
+                    <XCircle className="h-3.5 w-3.5" />
+                    Confirm Cancellation
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

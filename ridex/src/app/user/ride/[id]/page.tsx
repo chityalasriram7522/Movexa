@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import axios from "axios";
 import {
@@ -12,6 +13,8 @@ import {
   Navigation,
   Car,
   Loader2,
+  XCircle,
+  AlertTriangle,
 } from "lucide-react";
 import Nav from "@/components/Nav";
 import RideChat from "@/components/RideChat";
@@ -58,6 +61,30 @@ export default function UserLiveRidePage() {
     lon: number;
   } | null>(null);
   const [etaInfo, setEtaInfo] = useState({ km: 0, min: 0 });
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState("");
+
+  const handleCancelBooking = async () => {
+    if (!booking) return;
+    setCancelling(true);
+    setCancelError("");
+    try {
+      await axios.post(`/api/booking/${booking._id}/cancel`);
+      setBooking((prev) =>
+        prev ? { ...prev, bookingStatus: "cancelled" } : null
+      );
+      setShowCancelModal(false);
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        setCancelError(err.response?.data?.message || "Failed to cancel ride");
+      } else {
+        setCancelError("Failed to cancel ride");
+      }
+    } finally {
+      setCancelling(false);
+    }
+  };
 
   useEffect(() => {
     if (!bookingId) return;
@@ -135,14 +162,26 @@ export default function UserLiveRidePage() {
       }
     };
 
+    const onRideCancelled = ({ bookingId: id }: { bookingId: string }) => {
+      if (id === bookingId) {
+        setBooking((prev) =>
+          prev ? { ...prev, bookingStatus: "cancelled" } : prev
+        );
+      }
+    };
+
     socket.on("driver-location", onDriverLocation);
     socket.on("ride-started", onRideStarted);
     socket.on("ride-completed", onRideCompleted);
+    socket.on("cancel-booking", onRideCancelled);
+    socket.on("ride-cancelled", onRideCancelled);
 
     return () => {
       socket.off("driver-location", onDriverLocation);
       socket.off("ride-started", onRideStarted);
       socket.off("ride-completed", onRideCompleted);
+      socket.off("cancel-booking", onRideCancelled);
+      socket.off("ride-cancelled", onRideCancelled);
     };
   }, [bookingId]);
 
@@ -166,6 +205,56 @@ export default function UserLiveRidePage() {
         <div className="mx-auto max-w-lg px-4 pt-36 text-center">
           <h1 className="text-2xl font-bold text-[#262b29]">Booking Not Found</h1>
         </div>
+      </div>
+    );
+  }
+
+  if (booking.bookingStatus === "cancelled") {
+    return (
+      <div className="min-h-screen bg-[#d2d0ca] text-[#262b29] flex flex-col">
+        <Nav />
+        <main className="flex-1 mx-auto max-w-lg px-4 pt-36 text-center space-y-4">
+          <div className="inline-flex h-16 w-16 items-center justify-center rounded-3xl bg-[#3a2321] text-[#f0a197] border border-[#f0a197]/30 shadow-lg">
+            <XCircle className="h-8 w-8" />
+          </div>
+          <h1 className="text-2xl font-extrabold text-[#262b29]">
+            Ride Cancelled
+          </h1>
+          <p className="text-sm text-[#555b57]">
+            This ride has been cancelled successfully. No cancellation charges
+            were applied.
+          </p>
+          <div className="rounded-2xl clay-well p-4 text-xs text-left space-y-2 mt-4">
+            <div className="flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-[#5c7c6d] shrink-0" />
+              <p className="truncate text-[#262b29]">
+                <span className="text-[#666c68]">Pickup: </span>
+                {booking.pickupAddress}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Navigation className="h-4 w-4 text-[#687c85] shrink-0" />
+              <p className="truncate text-[#262b29]">
+                <span className="text-[#666c68]">Drop: </span>
+                {booking.dropAddress}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center justify-center gap-3 pt-3">
+            <Link
+              href="/user/book"
+              className="inline-flex items-center gap-2 rounded-2xl clay-sage px-5 py-2.5 text-sm font-bold text-white transition hover:scale-105"
+            >
+              Book New Ride
+            </Link>
+            <Link
+              href="/user/bookings"
+              className="inline-flex items-center gap-2 rounded-2xl clay-pill px-5 py-2.5 text-sm font-bold text-[#262b29] transition hover:scale-105"
+            >
+              My Bookings
+            </Link>
+          </div>
+        </main>
       </div>
     );
   }
@@ -239,13 +328,30 @@ export default function UserLiveRidePage() {
                 )}
               </div>
 
-              <a
-                href={`tel:${booking.driverMobileNumber}`}
-                className="inline-flex items-center gap-1.5 rounded-2xl clay-sage px-3.5 py-2 text-xs font-bold transition cursor-pointer shrink-0 hover:scale-105 active:scale-95"
-              >
-                <Phone className="h-4 w-4" />
-                Call
-              </a>
+              <div className="flex items-center gap-2 shrink-0">
+                {["requested", "awaiting_payment", "confirmed"].includes(
+                  booking.bookingStatus
+                ) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCancelError("");
+                      setShowCancelModal(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-2xl bg-[#3a2321] hover:bg-[#4d2c29] text-[#f0a197] border border-[#f0a197]/30 px-3.5 py-2 text-xs font-bold transition cursor-pointer hover:scale-105 active:scale-95 shadow-sm"
+                  >
+                    <XCircle className="h-4 w-4" />
+                    Cancel
+                  </button>
+                )}
+                <a
+                  href={`tel:${booking.driverMobileNumber}`}
+                  className="inline-flex items-center gap-1.5 rounded-2xl clay-sage px-3.5 py-2 text-xs font-bold transition cursor-pointer shrink-0 hover:scale-105 active:scale-95"
+                >
+                  <Phone className="h-4 w-4" />
+                  Call
+                </a>
+              </div>
             </div>
 
             {/* Quick Stats: ETA & Fare */}
@@ -302,6 +408,70 @@ export default function UserLiveRidePage() {
           </aside>
         </div>
       </main>
+
+      {showCancelModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md rounded-3xl clay-card p-6 space-y-4 shadow-2xl border border-white/10 animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#3a2321] text-[#f0a197] border border-[#f0a197]/30 shrink-0">
+                <AlertTriangle className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-extrabold text-[#262b29]">
+                  Cancel This Ride?
+                </h3>
+                <p className="text-xs text-[#555b57]">
+                  No cancellation charges will be applied.
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl clay-well p-3 text-xs space-y-1">
+              <p className="text-[#262b29] font-bold">
+                {booking.vehicle?.vehicleModel || "Vehicle"} &bull; ₹{booking.fare}
+              </p>
+              <p className="text-[#555b57] truncate">
+                Pickup: {booking.pickupAddress}
+              </p>
+            </div>
+
+            {cancelError && (
+              <p className="text-xs text-[#f0a197] font-semibold bg-[#3a2321] p-2.5 rounded-xl border border-[#f0a197]/30">
+                {cancelError}
+              </p>
+            )}
+
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowCancelModal(false)}
+                disabled={cancelling}
+                className="rounded-2xl clay-pill px-4 py-2 text-xs font-bold text-[#262b29] hover:scale-[1.02] transition cursor-pointer"
+              >
+                Keep Ride
+              </button>
+              <button
+                type="button"
+                onClick={handleCancelBooking}
+                disabled={cancelling}
+                className="inline-flex items-center gap-1.5 rounded-2xl bg-[#8a3f37] hover:bg-[#9d4c43] text-white px-4 py-2 text-xs font-bold transition cursor-pointer hover:scale-[1.02] active:scale-95 disabled:opacity-50 shadow-md"
+              >
+                {cancelling ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Cancelling...
+                  </>
+                ) : (
+                  <>
+                    <XCircle className="h-3.5 w-3.5" />
+                    Confirm Cancellation
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
