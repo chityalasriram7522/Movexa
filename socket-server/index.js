@@ -36,11 +36,13 @@ const connectDB = async () => {
     return;
   }
   try {
-    await mongoose.connect(process.env.MONGODB_URI);
+    await mongoose.connect(process.env.MONGODB_URI, {
+      serverSelectionTimeoutMS: 5000,
+    });
     console.log("Socket server connected to MongoDB");
   } catch (error) {
-    console.error("MongoDB connection error:", error);
-    process.exit(1);
+    console.warn("MongoDB connection warning in socket-server (retrying):", error?.message || error);
+    setTimeout(connectDB, 5000);
   }
 };
 
@@ -67,18 +69,29 @@ app.post("/emit", async (req, res) => {
       return res.status(401).json({ message: "Unauthorized" });
     }
 
-    const { event, userId, data } = req.body;
-    if (!event || !userId) {
-      return res.status(400).json({ message: "event and userId are required" });
+    const { event, userId, room, data } = req.body;
+    if (!event) {
+      return res.status(400).json({ message: "event is required" });
     }
 
-    const user = await User.findById(userId).select("socketId");
-    if (user?.socketId) {
-      io.to(user.socketId).emit(event, data);
-      return res.json({ delivered: true, socketId: user.socketId });
+    // Direct room broadcast (e.g. ride:bookingId)
+    if (room) {
+      io.to(room).emit(event, data);
     }
 
-    return res.json({ delivered: false, reason: "User offline or socketId missing" });
+    // Direct user socket broadcast (if userId provided)
+    if (userId) {
+      try {
+        const user = await User.findById(userId).select("socketId").maxTimeMS(3000);
+        if (user?.socketId) {
+          io.to(user.socketId).emit(event, data);
+        }
+      } catch (err) {
+        console.warn("User lookup in /emit failed (skipping user socket):", err?.message);
+      }
+    }
+
+    return res.json({ delivered: true, event, room: room || null });
   } catch (error) {
     console.error("Error in POST /emit:", error);
     return res.status(500).json({ message: "Internal server error" });
@@ -158,8 +171,7 @@ app.use((err, _req, res, _next) => {
   return res.status(500).json({ message: "Internal server error" });
 });
 
-connectDB().then(() => {
-  server.listen(PORT, () => {
-    console.log(`Movexa Socket Server listening on port ${PORT}`);
-  });
+server.listen(PORT, () => {
+  console.log(`Movexa Socket Server listening on port ${PORT}`);
 });
+connectDB();

@@ -62,10 +62,15 @@ export async function POST(
     booking.pickupOtpExpires = undefined;
     await booking.save();
 
-    await emitSocketEvent("ride-started", booking.user.toString(), {
-      bookingId: booking._id.toString(),
-      bookingStatus: "started",
-    });
+    await emitSocketEvent(
+      "ride-started",
+      booking.user.toString(),
+      {
+        bookingId: booking._id.toString(),
+        bookingStatus: "started",
+      },
+      `ride:${booking._id.toString()}`
+    );
 
     return NextResponse.json(
       { message: "Trip started", booking },

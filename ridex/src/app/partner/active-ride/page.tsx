@@ -388,18 +388,8 @@ export default function PartnerActiveRidePage() {
         </div>
       )}
 
-      {/* OTP Flow */}
-      {booking.bookingStatus === "confirmed" && otpSentStage !== "pickup" && (
-        <button
-          onClick={handleSendPickupOtp}
-          disabled={actionLoading}
-          className="w-full rounded-2xl clay-sage py-3.5 text-sm font-bold transition cursor-pointer"
-        >
-          {actionLoading ? "Sending OTP..." : "I Have Arrived at Pickup"}
-        </button>
-      )}
-
-      {booking.bookingStatus === "confirmed" && otpSentStage === "pickup" && (
+      {/* OTP Verification Flow */}
+      {booking.bookingStatus === "confirmed" && (
         <form onSubmit={handleVerifyPickupOtp} className="space-y-2.5">
           <div className="flex gap-2">
             <div className="relative flex-1">
@@ -412,38 +402,32 @@ export default function PartnerActiveRidePage() {
                 value={otpInput}
                 onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ""))}
                 placeholder="4-digit Pickup OTP"
-                className="w-full rounded-xl clay-well clay-focus pl-9 pr-3 py-2.5 text-sm text-[#262b29]"
+                className="w-full rounded-xl clay-well clay-focus pl-9 pr-3 py-2.5 text-sm text-[#262b29] font-mono font-bold tracking-wider"
               />
             </div>
             <button
               type="submit"
-              disabled={actionLoading}
-              className="rounded-xl clay-sage px-4 py-2.5 text-xs font-bold cursor-pointer"
+              disabled={actionLoading || otpInput.length !== 4}
+              className="rounded-xl clay-sage px-4 py-2.5 text-xs font-bold cursor-pointer transition hover:scale-105 active:scale-95 disabled:opacity-50"
             >
-              Verify & Start
+              {actionLoading ? "Verifying..." : "Verify & Start"}
             </button>
           </div>
-          <button
-            type="button"
-            onClick={handleSendPickupOtp}
-            className="text-xs text-[#555b57] hover:text-[#262b29] underline"
-          >
-            Resend Pickup OTP
-          </button>
+          <div className="flex items-center justify-between text-xs">
+            <button
+              type="button"
+              onClick={handleSendPickupOtp}
+              disabled={actionLoading}
+              className="text-[#555b57] hover:text-[#262b29] underline cursor-pointer"
+            >
+              I Have Arrived / Resend OTP
+            </button>
+            <span className="text-[11px] text-[#666c68]">Ask customer for their 4-digit PIN</span>
+          </div>
         </form>
       )}
 
-      {booking.bookingStatus === "started" && otpSentStage !== "drop" && (
-        <button
-          onClick={handleSendDropOtp}
-          disabled={actionLoading}
-          className="w-full rounded-2xl clay-slate py-3.5 text-sm font-bold transition cursor-pointer"
-        >
-          {actionLoading ? "Sending OTP..." : "Mark as Dropped"}
-        </button>
-      )}
-
-      {booking.bookingStatus === "started" && otpSentStage === "drop" && (
+      {booking.bookingStatus === "started" && (
         <form onSubmit={handleVerifyDropOtp} className="space-y-2.5">
           <div className="flex gap-2">
             <div className="relative flex-1">
@@ -456,24 +440,28 @@ export default function PartnerActiveRidePage() {
                 value={otpInput}
                 onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ""))}
                 placeholder="4-digit Drop OTP"
-                className="w-full rounded-xl clay-well clay-focus pl-9 pr-3 py-2.5 text-sm text-[#262b29]"
+                className="w-full rounded-xl clay-well clay-focus pl-9 pr-3 py-2.5 text-sm text-[#262b29] font-mono font-bold tracking-wider"
               />
             </div>
             <button
               type="submit"
-              disabled={actionLoading}
-              className="rounded-xl clay-sage px-4 py-2.5 text-xs font-bold cursor-pointer"
+              disabled={actionLoading || otpInput.length !== 4}
+              className="rounded-xl clay-sage px-4 py-2.5 text-xs font-bold cursor-pointer transition hover:scale-105 active:scale-95 disabled:opacity-50"
             >
-              Complete Ride
+              {actionLoading ? "Verifying..." : "Complete Ride"}
             </button>
           </div>
-          <button
-            type="button"
-            onClick={handleSendDropOtp}
-            className="text-xs text-[#555b57] hover:text-[#262b29] underline"
-          >
-            Resend Drop OTP
-          </button>
+          <div className="flex items-center justify-between text-xs">
+            <button
+              type="button"
+              onClick={handleSendDropOtp}
+              disabled={actionLoading}
+              className="text-[#555b57] hover:text-[#262b29] underline cursor-pointer"
+            >
+              Send Drop OTP to Customer
+            </button>
+            <span className="text-[11px] text-[#666c68]">Ask customer for Drop PIN</span>
+          </div>
         </form>
       )}
 

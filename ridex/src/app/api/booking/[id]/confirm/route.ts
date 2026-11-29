@@ -54,12 +54,21 @@ export async function GET(
 
     booking.bookingStatus = "confirmed";
     booking.paymentStatus = "cash";
+    if (!booking.pickupOtp) {
+      booking.pickupOtp = Math.floor(1000 + Math.random() * 9000).toString();
+      booking.pickupOtpExpires = new Date(Date.now() + 60 * 60 * 1000);
+    }
     await booking.save();
 
-    await emitSocketEvent("booking-confirmed", booking.driver.toString(), {
-      bookingId: booking._id.toString(),
-      paymentStatus: "cash",
-    });
+    await emitSocketEvent(
+      "booking-confirmed",
+      booking.driver.toString(),
+      {
+        bookingId: booking._id.toString(),
+        paymentStatus: "cash",
+      },
+      `ride:${booking._id.toString()}`
+    );
 
     return NextResponse.json(
       { message: "Cash ride confirmed", booking },

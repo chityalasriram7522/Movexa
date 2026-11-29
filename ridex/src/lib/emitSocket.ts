@@ -2,8 +2,9 @@ import axios from "axios";
 
 export async function emitSocketEvent(
   event: string,
-  userId: string,
-  data: unknown
+  userId?: string,
+  data?: unknown,
+  room?: string
 ) {
   const socketServerUrl =
     process.env.SOCKET_SERVER_URL || process.env.NEXT_PUBLIC_SOCKET_URL;
@@ -13,7 +14,7 @@ export async function emitSocketEvent(
     const internalSecret = process.env.SOCKET_INTERNAL_SECRET;
     await axios.post(
       `${socketServerUrl.replace(/\/$/, "")}/emit`,
-      { event, userId, data },
+      { event, userId, room, data },
       {
         timeout: 4000,
         headers: internalSecret

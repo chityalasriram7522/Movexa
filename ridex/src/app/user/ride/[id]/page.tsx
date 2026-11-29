@@ -15,6 +15,7 @@ import {
   Loader2,
   XCircle,
   AlertTriangle,
+  KeyRound,
 } from "lucide-react";
 import Nav from "@/components/Nav";
 import RideChat from "@/components/RideChat";
@@ -39,6 +40,8 @@ interface RideBookingDetails {
   paymentStatus: string;
   cancellationReason?: string;
   driverMobileNumber: string;
+  pickupOtp?: string;
+  dropOtp?: string;
   driver?: {
     name: string;
     location?: { coordinates: [number, number] };
@@ -197,11 +200,29 @@ export default function UserLiveRidePage() {
       }
     };
 
+    const onOtpUpdate = ({
+      type,
+      otp,
+    }: {
+      type: "pickup" | "drop";
+      otp: string;
+    }) => {
+      setBooking((prev) =>
+        prev
+          ? {
+              ...prev,
+              ...(type === "pickup" ? { pickupOtp: otp } : { dropOtp: otp }),
+            }
+          : prev
+      );
+    };
+
     socket.on("driver-location", onDriverLocation);
     socket.on("ride-started", onRideStarted);
     socket.on("ride-completed", onRideCompleted);
     socket.on("cancel-booking", onRideCancelled);
     socket.on("ride-cancelled", onRideCancelled);
+    socket.on("otp-update", onOtpUpdate);
 
     return () => {
       socket.off("driver-location", onDriverLocation);
@@ -209,12 +230,56 @@ export default function UserLiveRidePage() {
       socket.off("ride-completed", onRideCompleted);
       socket.off("cancel-booking", onRideCancelled);
       socket.off("ride-cancelled", onRideCancelled);
+      socket.off("otp-update", onOtpUpdate);
     };
   }, [bookingId]);
 
   const handleRouteUpdate = useCallback((km: number, min: number) => {
     setEtaInfo({ km, min });
   }, []);
+
+  // Smooth live movement for fleet vehicles or test driver simulation
+  useEffect(() => {
+    if (
+      !booking ||
+      (booking.bookingStatus !== "confirmed" && booking.bookingStatus !== "started")
+    ) {
+      return;
+    }
+
+    const isFleetDriver =
+      booking.driver?.name?.toLowerCase().includes("fleet") ||
+      booking.vehicle?.number?.startsWith("MOVEXA-");
+
+    if (!isFleetDriver) return;
+
+    const targetLon =
+      booking.bookingStatus === "started"
+        ? booking.dropLocation.coordinates[0]
+        : booking.pickupLocation.coordinates[0];
+    const targetLat =
+      booking.bookingStatus === "started"
+        ? booking.dropLocation.coordinates[1]
+        : booking.pickupLocation.coordinates[1];
+
+    const interval = setInterval(() => {
+      setDriverCoords((prev) => {
+        if (!prev) return { lat: targetLat, lon: targetLon };
+        const dLat = targetLat - prev.lat;
+        const dLon = targetLon - prev.lon;
+        const dist = Math.sqrt(dLat * dLat + dLon * dLon);
+        if (dist < 0.0001) return prev;
+
+        const step = Math.min(0.08, 0.0008 / Math.max(dist, 0.0001));
+        return {
+          lat: prev.lat + dLat * step,
+          lon: prev.lon + dLon * step,
+        };
+      });
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [booking?.bookingStatus, booking?.driver?.name, booking?.vehicle?.number, booking?.dropLocation, booking?.pickupLocation]);
 
   if (loading) {
     return (
@@ -430,12 +495,52 @@ export default function UserLiveRidePage() {
               </div>
             </div>
 
+            {/* Live Verification OTP Banner */}
+            {((booking.bookingStatus === "confirmed" && booking.pickupOtp) ||
+              (booking.bookingStatus === "started" && booking.dropOtp)) && (
+              <div className="rounded-2xl clay-card p-3 flex items-center justify-between gap-3 shrink-0 mt-2.5 shadow-sm border border-[#5c7c6d]/40 bg-[#dedcd5]">
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <KeyRound className="h-4 w-4 text-[#5c7c6d]" />
+                    <p className="text-xs font-extrabold text-[#262b29]">
+                      {booking.bookingStatus === "started"
+                        ? "Drop-Off OTP"
+                        : "Pickup OTP"}
+                    </p>
+                  </div>
+                  <p className="text-[11px] text-[#555b57] mt-0.5">
+                    {booking.bookingStatus === "started"
+                      ? "Share with driver at drop"
+                      : "Share with driver to start ride"}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {(booking.bookingStatus === "started"
+                    ? booking.dropOtp
+                    : booking.pickupOtp
+                  )
+                    ?.split("")
+                    .map((digit, idx) => (
+                      <span
+                        key={idx}
+                        className="flex h-9 w-8 items-center justify-center rounded-xl clay-sage text-white font-mono text-base font-extrabold shadow-md"
+                      >
+                        {digit}
+                      </span>
+                    ))}
+                </div>
+              </div>
+            )}
+
             {/* Ride Chat fills the remaining height */}
             <div className="flex-1 min-h-[200px] mt-2.5 flex flex-col overflow-hidden">
               <RideChat
                 bookingId={booking._id}
                 role="user"
-                disabled={booking.bookingStatus !== "confirmed"}
+                disabled={
+                  booking.bookingStatus === "cancelled" ||
+                  booking.bookingStatus === "completed"
+                }
                 className="h-full flex-1 min-h-0"
               />
             </div>

@@ -70,11 +70,16 @@ export async function POST(
     booking.dropOtpExpires = undefined;
     await booking.save();
 
-    await emitSocketEvent("ride-completed", booking.user.toString(), {
-      bookingId: booking._id.toString(),
-      bookingStatus: "completed",
-      paymentStatus: booking.paymentStatus,
-    });
+    await emitSocketEvent(
+      "ride-completed",
+      booking.user.toString(),
+      {
+        bookingId: booking._id.toString(),
+        bookingStatus: "completed",
+        paymentStatus: booking.paymentStatus,
+      },
+      `ride:${booking._id.toString()}`
+    );
 
     return NextResponse.json(
       { message: "Ride completed", booking },

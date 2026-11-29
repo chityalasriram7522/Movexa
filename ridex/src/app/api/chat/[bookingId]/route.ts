@@ -172,14 +172,16 @@ export async function POST(
     const recipientId =
       sender === "user" ? booking.driver.toString() : booking.user.toString();
 
-    // 2. If passenger sent the message, check if driver is a fleet partner or if auto-reply should respond
+    // 2. Broadcast sender's message to the ride room in real-time
+    await emitSocketEvent("chat-message", recipientId, message, `ride:${bookingId}`);
+
+    // 3. If passenger sent the message and driver is Movexa Fleet, generate helpful automated response
     let autoReplyMessage = null;
     if (sender === "user") {
       const driver = await User.findById(booking.driver).select("email role name").lean();
       const isFleet =
         driver?.email === "fleet@movexa.com" ||
-        driver?.name?.toLowerCase().includes("fleet") ||
-        driver?.role === "partner";
+        driver?.name?.toLowerCase().includes("movexa fleet");
 
       if (isFleet) {
         const vehicle = await Vehicle.findById(booking.vehicle).select("vehicleModel type number").lean();
@@ -196,13 +198,10 @@ export async function POST(
           text: replyText,
           createdAt: new Date(Date.now() + 50),
         });
-      } else {
-        // Broadcast to real driver socket
-        await emitSocketEvent("chat-message", recipientId, message);
+
+        // Broadcast fleet auto-reply to the room as well
+        await emitSocketEvent("chat-message", undefined, autoReplyMessage, `ride:${bookingId}`);
       }
-    } else {
-      // Broadcast real driver message to user
-      await emitSocketEvent("chat-message", recipientId, message);
     }
 
     return NextResponse.json(

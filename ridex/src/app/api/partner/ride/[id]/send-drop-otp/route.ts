@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import connectDB from "@/lib/db";
 import Booking from "@/models/booking.model";
 import { buildOtpEmailHtml, sendMail } from "@/lib/sendMail";
+import { emitSocketEvent } from "@/lib/emitSocket";
 
 export async function POST(
   _req: NextRequest,
@@ -35,24 +36,40 @@ export async function POST(
 
     const otp = Math.floor(1000 + Math.random() * 9000).toString();
     booking.dropOtp = otp;
-    booking.dropOtpExpires = new Date(Date.now() + 5 * 60 * 1000);
+    booking.dropOtpExpires = new Date(Date.now() + 60 * 60 * 1000);
     await booking.save();
+
+    // Broadcast Drop OTP in real-time to customer's live tracking room
+    await emitSocketEvent(
+      "otp-update",
+      booking.user._id?.toString() || booking.user.toString(),
+      {
+        type: "drop",
+        otp,
+        bookingId: booking._id.toString(),
+      },
+      `ride:${booking._id.toString()}`
+    );
 
     const customer = booking.user as unknown as { name?: string; email?: string };
     if (customer?.email) {
-      await sendMail({
-        to: customer.email,
-        subject: "Your Movexa Drop Completion OTP",
-        html: buildOtpEmailHtml(
-          "Confirm Ride Drop-Off",
-          `You have reached ${booking.dropAddress}. Share this 4-digit Drop OTP with your driver to complete your ride. Valid for 5 minutes.`,
-          otp
-        ),
-      });
+      try {
+        await sendMail({
+          to: customer.email,
+          subject: "Your Movexa Drop Completion OTP",
+          html: buildOtpEmailHtml(
+            "Confirm Ride Drop-Off",
+            `You have reached ${booking.dropAddress}. Share this 4-digit Drop OTP with your driver to complete your ride.`,
+            otp
+          ),
+        });
+      } catch (mailErr) {
+        console.warn("Nodemailer drop OTP delivery skipped/failed:", mailErr);
+      }
     }
 
     return NextResponse.json(
-      { message: "Drop OTP sent to customer's email" },
+      { message: "Drop OTP generated and sent to customer", otp },
       { status: 200 }
     );
   } catch (error) {

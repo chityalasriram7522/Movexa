@@ -109,10 +109,26 @@ export default function LiveRideMap({
   const driverIcon = useMemo(
     () =>
       L.divIcon({
-        className: "",
-        html: `<div style="width:24px;height:24px;border-radius:9999px;background:#7e978b;border:4px solid #f7f5f0;box-shadow:0 0 0 4px rgba(126,151,139,0.35);"></div>`,
-        iconSize: [24, 24],
-        iconAnchor: [12, 12],
+        className: "driver-marker",
+        html: `
+          <div style="position:relative;display:flex;flex-direction:column;align-items:center;">
+            <div style="position:absolute;top:-22px;background:#1e2421;color:#7ce0a8;font-size:10px;font-weight:800;padding:2px 8px;border-radius:8px;border:1px solid rgba(124,224,168,0.3);box-shadow:0 4px 12px rgba(0,0,0,0.4);white-space:nowrap;letter-spacing:0.5px;">
+              DRIVER
+            </div>
+            <div style="position:relative;width:38px;height:38px;display:flex;align-items:center;justify-content:center;">
+              <div style="position:absolute;width:38px;height:38px;border-radius:50%;background:rgba(92,124,109,0.3);animation:ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;"></div>
+              <div style="position:relative;width:32px;height:32px;border-radius:50%;background:#5c7c6d;border:3px solid #f7f5f0;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,0.35);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 2.8C2.1 10.9 2 11.2 2 11.5V16c0 .6.4 1 1 1h2"/>
+                  <circle cx="7" cy="17" r="2"/>
+                  <circle cx="17" cy="17" r="2"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        `,
+        iconSize: [38, 56],
+        iconAnchor: [19, 44],
       }),
     []
   );
@@ -120,10 +136,19 @@ export default function LiveRideMap({
   const pickupIcon = useMemo(
     () =>
       L.divIcon({
-        className: "",
-        html: `<div style="width:18px;height:18px;border-radius:9999px;background:#5c7c6d;border:3px solid #f7f5f0;"></div>`,
-        iconSize: [18, 18],
-        iconAnchor: [9, 9],
+        className: "pickup-marker",
+        html: `
+          <div style="position:relative;display:flex;flex-direction:column;align-items:center;">
+            <div style="position:absolute;top:-20px;background:#262b29;color:#ffffff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,0.3);white-space:nowrap;">
+              PICKUP
+            </div>
+            <div style="width:24px;height:24px;border-radius:50%;background:#5c7c6d;border:3px solid #f7f5f0;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,0.3);">
+              <div style="width:8px;height:8px;border-radius:50%;background:#ffffff;"></div>
+            </div>
+          </div>
+        `,
+        iconSize: [24, 40],
+        iconAnchor: [12, 30],
       }),
     []
   );
@@ -131,10 +156,19 @@ export default function LiveRideMap({
   const dropIcon = useMemo(
     () =>
       L.divIcon({
-        className: "",
-        html: `<div style="width:18px;height:18px;border-radius:4px;background:#c4685e;border:3px solid #f7f5f0;"></div>`,
-        iconSize: [18, 18],
-        iconAnchor: [9, 9],
+        className: "drop-marker",
+        html: `
+          <div style="position:relative;display:flex;flex-direction:column;align-items:center;">
+            <div style="position:absolute;top:-20px;background:#262b29;color:#ffffff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,0.3);white-space:nowrap;">
+              DROP
+            </div>
+            <div style="width:24px;height:24px;border-radius:6px;background:#c4685e;border:3px solid #f7f5f0;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,0.3);">
+              <div style="width:8px;height:8px;border-radius:2px;background:#ffffff;"></div>
+            </div>
+          </div>
+        `,
+        iconSize: [24, 40],
+        iconAnchor: [12, 30],
       }),
     []
   );

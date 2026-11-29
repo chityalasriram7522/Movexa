@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import connectDB from "@/lib/db";
 import Booking from "@/models/booking.model";
 import { buildOtpEmailHtml, sendMail } from "@/lib/sendMail";
+import { emitSocketEvent } from "@/lib/emitSocket";
 
 export async function POST(
   _req: NextRequest,
@@ -35,24 +36,40 @@ export async function POST(
 
     const otp = Math.floor(1000 + Math.random() * 9000).toString();
     booking.pickupOtp = otp;
-    booking.pickupOtpExpires = new Date(Date.now() + 5 * 60 * 1000);
+    booking.pickupOtpExpires = new Date(Date.now() + 60 * 60 * 1000);
     await booking.save();
+
+    // Broadcast OTP in real-time to customer's live tracking room
+    await emitSocketEvent(
+      "otp-update",
+      booking.user._id?.toString() || booking.user.toString(),
+      {
+        type: "pickup",
+        otp,
+        bookingId: booking._id.toString(),
+      },
+      `ride:${booking._id.toString()}`
+    );
 
     const customer = booking.user as unknown as { name?: string; email?: string };
     if (customer?.email) {
-      await sendMail({
-        to: customer.email,
-        subject: "Your Movexa Pickup OTP",
-        html: buildOtpEmailHtml(
-          "Driver Has Arrived at Pickup",
-          `Share this 4-digit Pickup OTP with your driver to start your trip to ${booking.dropAddress}. Valid for 5 minutes.`,
-          otp
-        ),
-      });
+      try {
+        await sendMail({
+          to: customer.email,
+          subject: "Your Movexa Pickup OTP",
+          html: buildOtpEmailHtml(
+            "Driver Has Arrived at Pickup",
+            `Share this 4-digit Pickup OTP with your driver to start your trip to ${booking.dropAddress}.`,
+            otp
+          ),
+        });
+      } catch (mailErr) {
+        console.warn("Nodemailer delivery skipped/failed:", mailErr);
+      }
     }
 
     return NextResponse.json(
-      { message: "Pickup OTP sent to customer's email" },
+      { message: "Pickup OTP generated and sent to customer", otp },
       { status: 200 }
     );
   } catch (error) {

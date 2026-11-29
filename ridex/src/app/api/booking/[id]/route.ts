@@ -17,7 +17,6 @@ export async function GET(
     await connectDB();
 
     const booking = await Booking.findById(id)
-      .select("-pickupOtp -pickupOtpExpires -dropOtp -dropOtpExpires")
       .populate("user", "name email mobileNumber")
       .populate("driver", "name email mobileNumber location isOnline")
       .populate("vehicle", "type number vehicleModel imageUrl baseFare pricePerKm waitingCharge");
@@ -36,6 +35,20 @@ export async function GET(
 
     if (!isOwner && !isDriver && !isAdmin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+    }
+
+    // Auto-generate Pickup OTP when ride is confirmed if not yet present
+    if (booking.bookingStatus === "confirmed" && !booking.pickupOtp) {
+      booking.pickupOtp = Math.floor(1000 + Math.random() * 9000).toString();
+      booking.pickupOtpExpires = new Date(Date.now() + 60 * 60 * 1000);
+      await booking.save();
+    }
+
+    // Auto-generate Drop OTP when trip has started if not yet present
+    if (booking.bookingStatus === "started" && !booking.dropOtp) {
+      booking.dropOtp = Math.floor(1000 + Math.random() * 9000).toString();
+      booking.dropOtpExpires = new Date(Date.now() + 60 * 60 * 1000);
+      await booking.save();
     }
 
     if (
@@ -62,7 +75,16 @@ export async function GET(
       }
     }
 
-    return NextResponse.json({ booking }, { status: 200 });
+    const bookingData = booking.toObject();
+    // Security: Driver must verify OTP from passenger verbally/chat, so hide OTP from driver payload
+    if (isDriver && !isAdmin) {
+      delete bookingData.pickupOtp;
+      delete bookingData.pickupOtpExpires;
+      delete bookingData.dropOtp;
+      delete bookingData.dropOtpExpires;
+    }
+
+    return NextResponse.json({ booking: bookingData }, { status: 200 });
   } catch (error) {
     console.error("GET /api/booking/[id] error:", error);
     return NextResponse.json(

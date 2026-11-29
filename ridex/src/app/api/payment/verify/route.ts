@@ -68,15 +68,24 @@ export async function POST(req: NextRequest) {
 
     booking.paymentStatus = "paid";
     booking.bookingStatus = "confirmed";
+    if (!booking.pickupOtp) {
+      booking.pickupOtp = Math.floor(1000 + Math.random() * 9000).toString();
+      booking.pickupOtpExpires = new Date(Date.now() + 60 * 60 * 1000);
+    }
     booking.adminCommission = Math.round(booking.fare * 0.1 * 100) / 100;
     booking.partnerAmount =
       Math.round((booking.fare - booking.adminCommission) * 100) / 100;
     await booking.save();
 
-    await emitSocketEvent("booking-confirmed", booking.driver.toString(), {
-      bookingId: booking._id.toString(),
-      paymentStatus: "paid",
-    });
+    await emitSocketEvent(
+      "booking-confirmed",
+      booking.driver.toString(),
+      {
+        bookingId: booking._id.toString(),
+        paymentStatus: "paid",
+      },
+      `ride:${booking._id.toString()}`
+    );
 
     return NextResponse.json(
       { message: "Payment verified and ride confirmed", booking },
