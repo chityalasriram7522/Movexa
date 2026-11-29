@@ -298,11 +298,10 @@ function SearchVehiclesContent() {
                       key={km}
                       type="button"
                       onClick={() => setRadiusKm(km)}
-                      className={`rounded-full px-3 py-1 text-xs font-bold transition cursor-pointer ${
-                        radiusKm === km
-                          ? "clay-sage"
-                          : "clay-pill text-[#555b57] hover:text-[#262b29]"
-                      }`}
+                      className={`rounded-full px-3 py-1 text-xs font-bold transition cursor-pointer ${radiusKm === km
+                        ? "clay-sage"
+                        : "clay-pill text-[#555b57] hover:text-[#262b29]"
+                        }`}
                     >
                       {km} km
                     </button>
@@ -328,11 +327,10 @@ function SearchVehiclesContent() {
                 <button
                   type="button"
                   onClick={() => setSelectedCategory("all")}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-                    selectedCategory === "all"
-                      ? "clay-sage"
-                      : "clay-pill text-[#555b57]"
-                  }`}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer ${selectedCategory === "all"
+                    ? "clay-sage"
+                    : "clay-pill text-[#555b57]"
+                    }`}
                 >
                   <Layers className="h-3.5 w-3.5" />
                   All ({allVehicles.length})
@@ -349,19 +347,17 @@ function SearchVehiclesContent() {
                       key={cat.id}
                       type="button"
                       onClick={() => setSelectedCategory(cat.id)}
-                      className={`w-full flex items-center justify-between gap-3 rounded-2xl p-3.5 text-left transition cursor-pointer ${
-                        active
-                          ? "clay-sage"
-                          : "clay-well hover:scale-[1.01]"
-                      }`}
+                      className={`w-full flex items-center justify-between gap-3 rounded-2xl p-3.5 text-left transition cursor-pointer ${active
+                        ? "clay-sage"
+                        : "clay-well hover:scale-[1.01]"
+                        }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <div
-                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
-                            active
-                              ? "bg-white/20 text-white"
-                              : "bg-[#dedcd5] text-[#5c7c6d]"
-                          }`}
+                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${active
+                            ? "bg-white/20 text-white"
+                            : "bg-[#dedcd5] text-[#5c7c6d]"
+                            }`}
                         >
                           <Icon className="h-5 w-5" />
                         </div>
@@ -372,22 +368,20 @@ function SearchVehiclesContent() {
                               {cat.label}
                             </span>
                             <span
-                              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                                active
-                                  ? "bg-white/20 text-white"
-                                  : cat.hasLive
+                              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${active
+                                ? "bg-white/20 text-white"
+                                : cat.hasLive
                                   ? "bg-[#7e978b]/20 text-[#5c7c6d]"
                                   : "bg-black/5 text-[#666c68]"
-                              }`}
+                                }`}
                             >
                               <Users className="h-2.5 w-2.5" />
                               {cat.capacity}
                             </span>
                           </div>
                           <p
-                            className={`text-[11px] truncate ${
-                              active ? "text-white/85" : "text-[#555b57]"
-                            }`}
+                            className={`text-[11px] truncate ${active ? "text-white/85" : "text-[#555b57]"
+                              }`}
                           >
                             {cat.hasLive
                               ? `${cat.onlineCount} online • ~${cat.etaMin} min pickup`
@@ -407,13 +401,12 @@ function SearchVehiclesContent() {
                           {cat.displayFare}
                         </p>
                         <p
-                          className={`text-[10px] font-semibold ${
-                            active
-                              ? "text-white/80"
-                              : cat.hasLive
+                          className={`text-[10px] font-semibold ${active
+                            ? "text-white/80"
+                            : cat.hasLive
                               ? "text-[#5c7c6d]"
                               : "text-[#666c68]"
-                          }`}
+                            }`}
                         >
                           {cat.hasLive ? "Live Fare" : "Est. Fare"}
                         </p>
