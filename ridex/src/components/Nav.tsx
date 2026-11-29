@@ -162,8 +162,8 @@ export default function Nav({ onOpenAuth }: NavProps) {
 
   return (
     <>
-      <header className="fixed top-4 left-0 right-0 z-40 px-3 sm:px-4">
-        <nav className="mx-auto max-w-6xl rounded-full clay-card px-3 sm:px-5 py-2 flex items-center justify-between gap-2 overflow-hidden shadow-xl">
+      <header className="fixed top-4 left-0 right-0 z-40 px-3 sm:px-4 pointer-events-none">
+        <nav className="mx-auto max-w-6xl rounded-full clay-card px-3 sm:px-5 py-2 flex items-center justify-between gap-2 shadow-xl pointer-events-auto">
           <Link href={logoHref} className="flex items-center gap-2 group shrink-0">
             <div className="flex h-9 w-9 items-center justify-center rounded-full clay-sage transition-transform group-hover:scale-105">
               <Car className="h-5 w-5" />

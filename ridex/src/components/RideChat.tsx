@@ -17,6 +17,7 @@ interface RideChatProps {
   bookingId: string;
   role: "user" | "driver";
   disabled?: boolean;
+  className?: string;
 }
 
 function sortMessagesAscending(list: ChatMessageItem[]): ChatMessageItem[] {
@@ -31,6 +32,7 @@ export default function RideChat({
   bookingId,
   role,
   disabled = false,
+  className,
 }: RideChatProps) {
   const [messages, setMessages] = useState<ChatMessageItem[]>([]);
   const [input, setInput] = useState("");
@@ -38,7 +40,7 @@ export default function RideChat({
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [driverTyping, setDriverTyping] = useState(false);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const loadMessages = async () => {
@@ -70,7 +72,12 @@ export default function RideChat({
   }, [bookingId]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTo({
+        top: scrollContainerRef.current.scrollHeight,
+        behavior: "smooth",
+      });
+    }
   }, [messages, driverTyping]);
 
   const sendMessage = async (textToSend?: string) => {
@@ -150,11 +157,17 @@ export default function RideChat({
   };
 
   return (
-    <div className="rounded-2xl clay-card flex flex-col overflow-hidden shadow-sm">
-      <div className="flex items-center justify-between px-4 py-3 border-b border-[#c3c0b7] bg-[#dedcd5]">
+    <div
+      className={`rounded-2xl clay-card flex flex-col overflow-hidden shadow-sm ${
+        className || ""
+      }`}
+    >
+      <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[#c3c0b7] bg-[#dedcd5] shrink-0">
         <div className="flex items-center gap-2">
           <MessageSquare className="h-4 w-4 text-[#5c7c6d]" />
-          <span className="text-sm font-bold text-[#262b29]">Ride Chat</span>
+          <span className="text-xs sm:text-sm font-bold text-[#262b29]">
+            Ride Chat
+          </span>
         </div>
         {!disabled && (
           <button
@@ -162,21 +175,24 @@ export default function RideChat({
             onClick={fetchAiSuggestions}
             disabled={loadingSuggestions}
             title="AI Quick Replies"
-            className="inline-flex items-center gap-1.5 rounded-full clay-lavender px-3 py-1 text-xs font-bold transition cursor-pointer hover:scale-[1.02]"
+            className="inline-flex items-center gap-1.5 rounded-full clay-lavender px-2.5 py-0.5 text-[11px] font-bold transition cursor-pointer hover:scale-[1.02]"
           >
             {loadingSuggestions ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-3 w-3 animate-spin" />
             ) : (
-              <Sparkles className="h-3.5 w-3.5 text-[#5c7c6d]" />
+              <Sparkles className="h-3 w-3 text-[#5c7c6d]" />
             )}
             AI Replies
           </button>
         )}
       </div>
 
-      <div className="h-60 overflow-y-auto p-3.5 space-y-2.5 bg-[#dedcd5]/30">
+      <div
+        ref={scrollContainerRef}
+        className="flex-1 min-h-[140px] max-h-[360px] lg:max-h-none overflow-y-auto p-3 space-y-2.5 bg-[#dedcd5]/30"
+      >
         {messages.length === 0 ? (
-          <div className="text-center py-12 space-y-1.5">
+          <div className="text-center py-6 sm:py-8 space-y-1">
             <p className="text-xs font-bold text-[#555b57]">
               Chat directly with your partner
             </p>
@@ -193,7 +209,7 @@ export default function RideChat({
                 className={`flex ${isMine ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[82%] rounded-2xl px-3.5 py-2 text-xs sm:text-sm leading-relaxed shadow-sm ${
+                  className={`max-w-[82%] rounded-2xl px-3 py-1.5 text-xs sm:text-sm leading-relaxed shadow-sm ${
                     isMine
                       ? "clay-sage font-medium rounded-br-sm"
                       : "clay-pill text-[#262b29] rounded-bl-sm"
@@ -211,7 +227,7 @@ export default function RideChat({
 
         {driverTyping && (
           <div className="flex justify-start">
-            <div className="rounded-2xl clay-pill px-3 py-2 text-xs flex items-center gap-1.5 text-[#555b57] shadow-sm">
+            <div className="rounded-2xl clay-pill px-3 py-1.5 text-xs flex items-center gap-1.5 text-[#555b57] shadow-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-[#5c7c6d] animate-bounce" />
               <span className="h-1.5 w-1.5 rounded-full bg-[#5c7c6d] animate-bounce [animation-delay:0.2s]" />
               <span className="h-1.5 w-1.5 rounded-full bg-[#5c7c6d] animate-bounce [animation-delay:0.4s]" />
@@ -221,21 +237,19 @@ export default function RideChat({
             </div>
           </div>
         )}
-
-        <div ref={bottomRef} />
       </div>
 
       {suggestions.length > 0 && !disabled && (
-        <div className="px-3 pb-2.5 pt-2 bg-[#dedcd5]/60 flex flex-wrap gap-1.5 border-t border-[#c3c0b7]/40">
+        <div className="px-3 pb-2 pt-1.5 bg-[#dedcd5]/60 flex flex-wrap gap-1.5 border-t border-[#c3c0b7]/40 shrink-0">
           <p className="w-full text-[10px] font-bold text-[#555b57] flex items-center gap-1">
-            <Sparkles className="h-3 w-3 text-[#5c7c6d]" /> Tap to send quick message:
+            <Sparkles className="h-3 w-3 text-[#5c7c6d]" /> Tap to send:
           </p>
           {suggestions.map((chip, i) => (
             <button
               key={i}
               type="button"
               onClick={() => sendMessage(chip)}
-              className="rounded-full clay-pill px-3 py-1 text-xs font-semibold text-[#262b29] hover:scale-[1.02] transition cursor-pointer"
+              className="rounded-full clay-pill px-2.5 py-0.5 text-[11px] font-semibold text-[#262b29] hover:scale-[1.02] transition cursor-pointer"
             >
               {chip}
             </button>
@@ -249,29 +263,30 @@ export default function RideChat({
             e.preventDefault();
             sendMessage();
           }}
-          className="flex items-center gap-2 p-2.5 border-t border-[#c3c0b7] bg-[#dedcd5]/50"
+          className="flex items-center gap-2 p-2 border-t border-[#c3c0b7] bg-[#dedcd5]/50 shrink-0"
         >
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Type a message to partner..."
-            className="flex-1 rounded-xl clay-well clay-focus px-3.5 py-2.5 text-xs sm:text-sm text-[#262b29] placeholder:text-[#7c827e]"
+            className="flex-1 rounded-xl clay-well clay-focus px-3 py-2 text-xs sm:text-sm text-[#262b29] placeholder:text-[#7c827e]"
           />
           <button
             type="submit"
             disabled={sending || !input.trim()}
-            className="flex h-9 w-9 items-center justify-center rounded-xl clay-sage disabled:opacity-40 transition cursor-pointer shrink-0"
+            aria-label="Send message"
+            className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl clay-sage disabled:opacity-40 transition cursor-pointer shrink-0"
           >
             {sending ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Send className="h-4 w-4" />
+              <Send className="h-3.5 w-3.5" />
             )}
           </button>
         </form>
       ) : (
-        <div className="px-3 py-2 text-center text-[11px] text-[#666c68] border-t border-[#c3c0b7]">
+        <div className="px-3 py-2 text-center text-[11px] text-[#666c68] border-t border-[#c3c0b7] shrink-0">
           Chat is active before trip start
         </div>
       )}

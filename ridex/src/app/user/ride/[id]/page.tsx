@@ -192,48 +192,47 @@ export default function UserLiveRidePage() {
   const dLon = driverCoords?.lon ?? pickupLon;
 
   return (
-    <div className="min-h-screen bg-[#d2d0ca] text-[#262b29] pb-12">
+    <div className="min-h-screen bg-[#d2d0ca] text-[#262b29] flex flex-col">
       <Nav />
 
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 pt-24 sm:pt-28">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <main className="flex-1 mx-auto w-full max-w-7xl px-3 sm:px-6 pt-24 sm:pt-28 pb-4 sm:pb-6 flex flex-col justify-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch lg:h-[calc(100vh-8.5rem)] lg:min-h-[560px] lg:max-h-[760px]">
           {/* Map Column */}
-          <div className="lg:col-span-7 xl:col-span-7 space-y-4 lg:sticky lg:top-24">
-            <div className="h-[380px] sm:h-[460px] lg:h-[600px] w-full rounded-3xl clay-card overflow-hidden shadow-lg">
-              <LiveRideMap
-                bookingStatus={booking.bookingStatus}
-                driverLat={dLat}
-                driverLon={dLon}
-                pickupLat={pickupLat}
-                pickupLon={pickupLon}
-                dropLat={dropLat}
-                dropLon={dropLon}
-                pickupAddress={booking.pickupAddress}
-                dropAddress={booking.dropAddress}
-                onRouteUpdate={handleRouteUpdate}
-              />
-            </div>
+          <div className="lg:col-span-7 h-[360px] sm:h-[440px] lg:h-full rounded-3xl clay-card overflow-hidden shadow-lg min-h-[320px]">
+            <LiveRideMap
+              bookingStatus={booking.bookingStatus}
+              driverLat={dLat}
+              driverLon={dLon}
+              pickupLat={pickupLat}
+              pickupLon={pickupLon}
+              dropLat={dropLat}
+              dropLon={dropLon}
+              pickupAddress={booking.pickupAddress}
+              dropAddress={booking.dropAddress}
+              onRouteUpdate={handleRouteUpdate}
+            />
           </div>
 
           {/* Details & Chat Panel */}
-          <aside className="lg:col-span-5 xl:col-span-5 rounded-3xl clay-card p-5 sm:p-6 space-y-4 shadow-lg">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <span className="inline-block rounded-full clay-pale-sage px-3 py-1 text-xs font-bold uppercase">
+          <aside className="lg:col-span-5 h-full rounded-3xl clay-card p-4 sm:p-5 flex flex-col shadow-lg overflow-hidden justify-between">
+            {/* Driver & Vehicle Header */}
+            <div className="flex items-center justify-between gap-3 shrink-0">
+              <div className="min-w-0">
+                <span className="inline-block rounded-full clay-pale-sage px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider">
                   {booking.bookingStatus === "confirmed"
                     ? "Driver Arriving"
                     : booking.bookingStatus === "started"
                       ? "On Trip"
                       : booking.bookingStatus.replace("_", " ")}
                 </span>
-                <h1 className="text-xl font-extrabold text-[#262b29] mt-2">
+                <h1 className="text-lg sm:text-xl font-extrabold text-[#262b29] truncate mt-1">
                   {booking.driver?.name || "Movexa Partner"}
                 </h1>
                 {booking.vehicle && (
-                  <p className="text-xs text-[#555b57] flex items-center gap-1.5 mt-0.5">
-                    <Car className="h-3.5 w-3.5 text-[#5c7c6d]" />
-                    {booking.vehicle.vehicleModel} &bull;{" "}
-                    <span className="font-mono uppercase font-semibold text-[#262b29]">
+                  <p className="text-xs text-[#555b57] flex items-center gap-1.5 mt-0.5 truncate">
+                    <Car className="h-3.5 w-3.5 text-[#5c7c6d] shrink-0" />
+                    <span className="truncate">{booking.vehicle.vehicleModel}</span> &bull;{" "}
+                    <span className="font-mono uppercase font-semibold text-[#262b29] shrink-0">
                       {booking.vehicle.number}
                     </span>
                   </p>
@@ -242,58 +241,64 @@ export default function UserLiveRidePage() {
 
               <a
                 href={`tel:${booking.driverMobileNumber}`}
-                className="inline-flex items-center gap-1.5 rounded-2xl clay-sage px-4 py-2.5 text-xs font-bold transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-2xl clay-sage px-3.5 py-2 text-xs font-bold transition cursor-pointer shrink-0 hover:scale-105 active:scale-95"
               >
                 <Phone className="h-4 w-4" />
                 Call
               </a>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl clay-well p-3">
-                <p className="text-[11px] font-semibold text-[#555b57] flex items-center gap-1">
-                  <Clock className="h-3.5 w-3.5 text-[#5c7c6d]" />
+            {/* Quick Stats: ETA & Fare */}
+            <div className="grid grid-cols-2 gap-2.5 shrink-0 mt-2.5">
+              <div className="rounded-2xl clay-well px-3 py-2">
+                <p className="text-[10px] font-semibold text-[#555b57] flex items-center gap-1 uppercase tracking-wider">
+                  <Clock className="h-3 w-3 text-[#5c7c6d]" />
                   Live ETA
                 </p>
-                <p className="text-base font-extrabold text-[#262b29] mt-0.5">
+                <p className="text-sm sm:text-base font-extrabold text-[#262b29] mt-0.5 truncate">
                   {etaInfo.min > 0
                     ? `${etaInfo.min} min (${etaInfo.km} km)`
                     : "Tracking..."}
                 </p>
               </div>
-              <div className="rounded-2xl clay-well p-3">
-                <p className="text-[11px] font-semibold text-[#555b57] flex items-center gap-1">
-                  <IndianRupee className="h-3.5 w-3.5 text-[#5c7c6d]" />
+              <div className="rounded-2xl clay-well px-3 py-2">
+                <p className="text-[10px] font-semibold text-[#555b57] flex items-center gap-1 uppercase tracking-wider">
+                  <IndianRupee className="h-3 w-3 text-[#5c7c6d]" />
                   Fare ({booking.paymentStatus.toUpperCase()})
                 </p>
-                <p className="text-base font-extrabold text-[#262b29] mt-0.5">
+                <p className="text-sm sm:text-base font-extrabold text-[#262b29] mt-0.5">
                   ₹{booking.fare}
                 </p>
               </div>
             </div>
 
-            <div className="rounded-2xl clay-well p-4 space-y-2.5 text-xs">
-              <div className="flex items-start gap-2">
-                <MapPin className="h-4 w-4 text-[#5c7c6d] shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-[#666c68]">Pickup</p>
-                  <p className="text-[#262b29] font-medium">{booking.pickupAddress}</p>
-                </div>
+            {/* Route Summary */}
+            <div className="rounded-2xl clay-well px-3 py-2 space-y-1.5 text-xs shrink-0 mt-2.5">
+              <div className="flex items-center gap-2">
+                <MapPin className="h-3.5 w-3.5 text-[#5c7c6d] shrink-0" />
+                <p className="text-[#262b29] font-medium truncate" title={booking.pickupAddress}>
+                  <span className="text-[#666c68] font-normal">Pickup: </span>
+                  {booking.pickupAddress}
+                </p>
               </div>
-              <div className="flex items-start gap-2">
-                <Navigation className="h-4 w-4 text-[#687c85] shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-[#666c68]">Drop</p>
-                  <p className="text-[#262b29] font-medium">{booking.dropAddress}</p>
-                </div>
+              <div className="flex items-center gap-2">
+                <Navigation className="h-3.5 w-3.5 text-[#687c85] shrink-0" />
+                <p className="text-[#262b29] font-medium truncate" title={booking.dropAddress}>
+                  <span className="text-[#666c68] font-normal">Drop: </span>
+                  {booking.dropAddress}
+                </p>
               </div>
             </div>
 
-            <RideChat
-              bookingId={booking._id}
-              role="user"
-              disabled={booking.bookingStatus !== "confirmed"}
-            />
+            {/* Ride Chat fills the remaining height */}
+            <div className="flex-1 min-h-[200px] mt-2.5 flex flex-col overflow-hidden">
+              <RideChat
+                bookingId={booking._id}
+                role="user"
+                disabled={booking.bookingStatus !== "confirmed"}
+                className="h-full flex-1 min-h-0"
+              />
+            </div>
           </aside>
         </div>
       </main>
