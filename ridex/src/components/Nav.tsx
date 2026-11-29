@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { signOut } from "next-auth/react";
+import { usePathname, useRouter } from "next/navigation";
+import { signOut, useSession } from "next-auth/react";
 import { useSelector, useDispatch } from "react-redux";
 import { AnimatePresence, motion } from "motion/react";
 import axios from "axios";
@@ -22,9 +22,11 @@ import {
   User as UserIcon,
   Sun,
   Moon,
+  RefreshCw,
 } from "lucide-react";
 import type { RootState } from "@/redux/store";
 import { clearUser } from "@/redux/userSlice";
+import { useGetMe } from "@/hooks/useGetMe";
 import { getSocket } from "@/lib/socket";
 import AuthModal from "./AuthModal";
 
@@ -52,6 +54,10 @@ export default function Nav({ onOpenAuth }: NavProps) {
   const user = useSelector((state: RootState) => state.user.user);
   const dispatch = useDispatch();
   const pathname = usePathname();
+  const router = useRouter();
+  const { update } = useSession();
+  const fetchMe = useGetMe();
+  const [switchingRole, setSwitchingRole] = useState(false);
 
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -120,8 +126,25 @@ export default function Nav({ onOpenAuth }: NavProps) {
     }
   };
 
+  const handleSwitchRole = async (targetRole: "user" | "partner") => {
+    setSwitchingRole(true);
+    try {
+      await axios.post("/api/user/switch-role", { role: targetRole });
+      await update({ role: targetRole });
+      await fetchMe();
+      setDropdownOpen(false);
+      setMobileSheetOpen(false);
+      router.push("/");
+      router.refresh();
+    } catch {
+      // ignore if vehicle not registered yet
+    } finally {
+      setSwitchingRole(false);
+    }
+  };
+
   const partnerLinks = [
-    { href: "/", label: "Home", icon: Home },
+    { href: "/", label: "Dashboard", icon: Home },
     {
       href: "/partner/pending-requests",
       label: "Pending Requests",
@@ -131,6 +154,8 @@ export default function Nav({ onOpenAuth }: NavProps) {
     { href: "/partner/bookings", label: "Bookings", icon: ClipboardList },
     { href: "/partner/active-ride", label: "Active Ride", icon: Navigation },
   ];
+
+  const isBookingView = pathname.startsWith("/user");
 
   const logoHref =
     user?.role === "partner" || user?.role === "admin" ? "/?view=home" : "/";
@@ -150,7 +175,45 @@ export default function Nav({ onOpenAuth }: NavProps) {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-2">
+            {user?.role === "partner" && isBookingView && (
+              <>
+                <Link
+                  href="/?view=home"
+                  className="rounded-full px-4 py-2 text-sm font-semibold text-[#4a514e] hover:bg-[#e1dfd7] hover:text-[#262b29] transition"
+                >
+                  Home
+                </Link>
+                <Link
+                  href="/user/book"
+                  className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                    pathname === "/user/book"
+                      ? "clay-sage"
+                      : "text-[#4a514e] hover:bg-[#e1dfd7] hover:text-[#262b29]"
+                  }`}
+                >
+                  Book Ride
+                </Link>
+                <Link
+                  href="/user/bookings"
+                  className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                    pathname === "/user/bookings"
+                      ? "clay-sage"
+                      : "text-[#4a514e] hover:bg-[#e1dfd7] hover:text-[#262b29]"
+                  }`}
+                >
+                  My Bookings
+                </Link>
+                <Link
+                  href="/"
+                  className="rounded-full clay-pale-sage px-4 py-2 text-xs font-bold transition"
+                >
+                  Partner Dashboard
+                </Link>
+              </>
+            )}
+
             {user?.role === "partner" &&
+              !isBookingView &&
               partnerLinks.map((item) => {
                 const Icon = item.icon;
                 const active = pathname === item.href;
@@ -281,11 +344,19 @@ export default function Nav({ onOpenAuth }: NavProps) {
                         {user.role === "partner" && (
                           <>
                             <Link
-                              href="/"
+                              href="/?view=home"
                               onClick={() => setDropdownOpen(false)}
                               className="flex items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-medium text-[#2f3532] hover:bg-[#e1dfd7] transition"
                             >
                               <Home className="h-4 w-4 text-[#5c7c6d]" />
+                              Booking Home
+                            </Link>
+                            <Link
+                              href="/"
+                              onClick={() => setDropdownOpen(false)}
+                              className="flex items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-medium text-[#2f3532] hover:bg-[#e1dfd7] transition"
+                            >
+                              <Briefcase className="h-4 w-4 text-[#687c85]" />
                               Partner Dashboard
                             </Link>
                             <Link
@@ -293,9 +364,26 @@ export default function Nav({ onOpenAuth }: NavProps) {
                               onClick={() => setDropdownOpen(false)}
                               className="flex items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-medium text-[#2f3532] hover:bg-[#e1dfd7] transition"
                             >
-                              <Car className="h-4 w-4 text-[#687c85]" />
+                              <Car className="h-4 w-4 text-[#5c7c6d]" />
                               Book a Ride
                             </Link>
+                            <Link
+                              href="/user/bookings"
+                              onClick={() => setDropdownOpen(false)}
+                              className="flex items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-medium text-[#2f3532] hover:bg-[#e1dfd7] transition"
+                            >
+                              <ClipboardList className="h-4 w-4 text-[#687c85]" />
+                              My Bookings
+                            </Link>
+                            <button
+                              type="button"
+                              disabled={switchingRole}
+                              onClick={() => handleSwitchRole("user")}
+                              className="w-full flex items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-semibold text-[#5c7c6d] hover:bg-[#e1dfd7] transition cursor-pointer"
+                            >
+                              <RefreshCw className="h-4 w-4" />
+                              Switch to Customer Mode
+                            </button>
                           </>
                         )}
 
@@ -309,13 +397,26 @@ export default function Nav({ onOpenAuth }: NavProps) {
                               <ClipboardList className="h-4 w-4 text-[#5c7c6d]" />
                               Bookings
                             </Link>
+                            {user.partnerOnboardingSteps > 0 && (
+                              <button
+                                type="button"
+                                disabled={switchingRole}
+                                onClick={() => handleSwitchRole("partner")}
+                                className="w-full flex items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-semibold text-[#5c7c6d] hover:bg-[#e1dfd7] transition cursor-pointer"
+                              >
+                                <RefreshCw className="h-4 w-4" />
+                                Switch to Partner Mode
+                              </button>
+                            )}
                             <Link
                               href="/partner/onboarding/vehicle"
                               onClick={() => setDropdownOpen(false)}
                               className="flex items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-medium text-[#2f3532] hover:bg-[#e1dfd7] transition"
                             >
                               <Briefcase className="h-4 w-4 text-[#687c85]" />
-                              Become a Partner
+                              {user.partnerOnboardingSteps > 0
+                                ? "Partner Onboarding"
+                                : "Become a Partner"}
                             </Link>
                           </>
                         )}
@@ -389,28 +490,64 @@ export default function Nav({ onOpenAuth }: NavProps) {
               </div>
 
               <div className="space-y-2">
-                {user.role === "partner" &&
-                  partnerLinks.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => setMobileSheetOpen(false)}
-                        className="flex items-center justify-between rounded-2xl clay-pill px-4 py-3 text-sm font-semibold text-[#262b29]"
-                      >
-                        <span className="flex items-center gap-3">
-                          <Icon className="h-4 w-4 text-[#5c7c6d]" />
-                          {item.label}
-                        </span>
-                        {typeof item.badge === "number" && item.badge > 0 && (
-                          <span className="rounded-full clay-lavender px-2 py-0.5 text-xs font-bold">
-                            {item.badge}
+                {user.role === "partner" && (
+                  <>
+                    {partnerLinks.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setMobileSheetOpen(false)}
+                          className="flex items-center justify-between rounded-2xl clay-pill px-4 py-3 text-sm font-semibold text-[#262b29]"
+                        >
+                          <span className="flex items-center gap-3">
+                            <Icon className="h-4 w-4 text-[#5c7c6d]" />
+                            {item.label}
                           </span>
-                        )}
-                      </Link>
-                    );
-                  })}
+                          {typeof item.badge === "number" && item.badge > 0 && (
+                            <span className="rounded-full clay-lavender px-2 py-0.5 text-xs font-bold">
+                              {item.badge}
+                            </span>
+                          )}
+                        </Link>
+                      );
+                    })}
+                    <Link
+                      href="/?view=home"
+                      onClick={() => setMobileSheetOpen(false)}
+                      className="flex items-center gap-3 rounded-2xl clay-pill px-4 py-3 text-sm font-semibold text-[#262b29]"
+                    >
+                      <Home className="h-4 w-4 text-[#5c7c6d]" />
+                      Booking Home
+                    </Link>
+                    <Link
+                      href="/user/book"
+                      onClick={() => setMobileSheetOpen(false)}
+                      className="flex items-center gap-3 rounded-2xl clay-pill px-4 py-3 text-sm font-semibold text-[#262b29]"
+                    >
+                      <Car className="h-4 w-4 text-[#5c7c6d]" />
+                      Book a Ride
+                    </Link>
+                    <Link
+                      href="/user/bookings"
+                      onClick={() => setMobileSheetOpen(false)}
+                      className="flex items-center gap-3 rounded-2xl clay-pill px-4 py-3 text-sm font-semibold text-[#262b29]"
+                    >
+                      <ClipboardList className="h-4 w-4 text-[#687c85]" />
+                      My Bookings
+                    </Link>
+                    <button
+                      type="button"
+                      disabled={switchingRole}
+                      onClick={() => handleSwitchRole("user")}
+                      className="w-full flex items-center gap-3 rounded-2xl clay-pill px-4 py-3 text-sm font-bold text-[#5c7c6d] cursor-pointer"
+                    >
+                      <RefreshCw className="h-4 w-4" />
+                      Switch to Customer Mode
+                    </button>
+                  </>
+                )}
 
                 {user.role === "user" && (
                   <>
@@ -430,13 +567,26 @@ export default function Nav({ onOpenAuth }: NavProps) {
                       <ClipboardList className="h-4 w-4 text-[#687c85]" />
                       My Bookings
                     </Link>
+                    {user.partnerOnboardingSteps > 0 && (
+                      <button
+                        type="button"
+                        disabled={switchingRole}
+                        onClick={() => handleSwitchRole("partner")}
+                        className="w-full flex items-center gap-3 rounded-2xl clay-pill px-4 py-3 text-sm font-bold text-[#5c7c6d] cursor-pointer"
+                      >
+                        <RefreshCw className="h-4 w-4" />
+                        Switch to Partner Mode
+                      </button>
+                    )}
                     <Link
                       href="/partner/onboarding/vehicle"
                       onClick={() => setMobileSheetOpen(false)}
                       className="flex items-center gap-3 rounded-2xl clay-pill px-4 py-3 text-sm font-semibold text-[#262b29]"
                     >
                       <Briefcase className="h-4 w-4 text-[#7d77a1]" />
-                      Become a Partner
+                      {user.partnerOnboardingSteps > 0
+                        ? "Partner Onboarding"
+                        : "Become a Partner"}
                     </Link>
                   </>
                 )}
