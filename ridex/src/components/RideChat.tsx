@@ -29,6 +29,7 @@ export default function RideChat({
   const [sending, setSending] = useState(false);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
+  const [driverTyping, setDriverTyping] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -47,6 +48,7 @@ export default function RideChat({
 
     const handleIncoming = (msg: ChatMessageItem) => {
       if (msg.bookingId !== bookingId) return;
+      setDriverTyping(false);
       setMessages((prev) => {
         if (msg._id && prev.some((m) => m._id === msg._id)) return prev;
         return [...prev, msg];
@@ -61,7 +63,7 @@ export default function RideChat({
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, driverTyping]);
 
   const sendMessage = async (textToSend?: string) => {
     const clean = (textToSend ?? input).trim();
@@ -81,6 +83,23 @@ export default function RideChat({
       });
       if (!textToSend) setInput("");
       setSuggestions([]);
+
+      // If auto-reply is generated, show natural typing indicator then reveal
+      if (data.autoReply) {
+        setDriverTyping(true);
+        setTimeout(() => {
+          setDriverTyping(false);
+          setMessages((prev) => {
+            if (
+              data.autoReply._id &&
+              prev.some((m) => m._id === data.autoReply._id)
+            ) {
+              return prev;
+            }
+            return [...prev, data.autoReply];
+          });
+        }, 850);
+      }
     } catch {
       // ignore send failure
     } finally {
@@ -90,6 +109,10 @@ export default function RideChat({
 
   const fetchAiSuggestions = async () => {
     if (loadingSuggestions || disabled) return;
+    if (suggestions.length > 0) {
+      setSuggestions([]);
+      return;
+    }
     setLoadingSuggestions(true);
     try {
       const lastFromOther = [...messages]
@@ -109,8 +132,8 @@ export default function RideChat({
   };
 
   return (
-    <div className="rounded-2xl clay-card flex flex-col overflow-hidden">
-      <div className="flex items-center justify-between px-4 py-3 border-b border-[#c3c0b7] bg-[#e5e2da]">
+    <div className="rounded-2xl clay-card flex flex-col overflow-hidden shadow-sm">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-[#c3c0b7] bg-[#dedcd5]">
         <div className="flex items-center gap-2">
           <MessageSquare className="h-4 w-4 text-[#5c7c6d]" />
           <span className="text-sm font-bold text-[#262b29]">Ride Chat</span>
@@ -121,23 +144,28 @@ export default function RideChat({
             onClick={fetchAiSuggestions}
             disabled={loadingSuggestions}
             title="AI Quick Replies"
-            className="inline-flex items-center gap-1.5 rounded-full clay-lavender px-3 py-1 text-xs font-bold transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full clay-lavender px-3 py-1 text-xs font-bold transition cursor-pointer hover:scale-[1.02]"
           >
             {loadingSuggestions ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Sparkles className="h-3.5 w-3.5" />
+              <Sparkles className="h-3.5 w-3.5 text-[#5c7c6d]" />
             )}
             AI Replies
           </button>
         )}
       </div>
 
-      <div className="h-52 overflow-y-auto p-3 space-y-2.5 bg-[#e2dfd8]">
+      <div className="h-60 overflow-y-auto p-3.5 space-y-2.5 bg-[#dedcd5]/30">
         {messages.length === 0 ? (
-          <p className="text-center text-xs text-[#666c68] py-10">
-            No messages yet. Coordinate pickup details here.
-          </p>
+          <div className="text-center py-12 space-y-1.5">
+            <p className="text-xs font-bold text-[#555b57]">
+              Chat directly with your partner
+            </p>
+            <p className="text-[11px] text-[#7c827e]">
+              Coordinate pickup spot, gates, or timing
+            </p>
+          </div>
         ) : (
           messages.map((msg, idx) => {
             const isMine = msg.sender === role;
@@ -147,23 +175,43 @@ export default function RideChat({
                 className={`flex ${isMine ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-xs sm:text-sm ${
+                  className={`max-w-[82%] rounded-2xl px-3.5 py-2 text-xs sm:text-sm leading-relaxed shadow-sm ${
                     isMine
                       ? "clay-sage font-medium rounded-br-sm"
                       : "clay-pill text-[#262b29] rounded-bl-sm"
                   }`}
                 >
+                  <p className="text-[9px] font-bold opacity-70 mb-0.5 uppercase tracking-wider">
+                    {isMine ? "You" : "Partner"}
+                  </p>
                   {msg.text}
                 </div>
               </div>
             );
           })
         )}
+
+        {driverTyping && (
+          <div className="flex justify-start">
+            <div className="rounded-2xl clay-pill px-3 py-2 text-xs flex items-center gap-1.5 text-[#555b57] shadow-sm">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#5c7c6d] animate-bounce" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#5c7c6d] animate-bounce [animation-delay:0.2s]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#5c7c6d] animate-bounce [animation-delay:0.4s]" />
+              <span className="text-[11px] font-medium ml-1">
+                Partner is typing...
+              </span>
+            </div>
+          </div>
+        )}
+
         <div ref={bottomRef} />
       </div>
 
       {suggestions.length > 0 && !disabled && (
-        <div className="px-3 pb-2 pt-2 bg-[#e2dfd8] flex flex-wrap gap-1.5">
+        <div className="px-3 pb-2.5 pt-2 bg-[#dedcd5]/60 flex flex-wrap gap-1.5 border-t border-[#c3c0b7]/40">
+          <p className="w-full text-[10px] font-bold text-[#555b57] flex items-center gap-1">
+            <Sparkles className="h-3 w-3 text-[#5c7c6d]" /> Tap to send quick message:
+          </p>
           {suggestions.map((chip, i) => (
             <button
               key={i}
@@ -183,19 +231,19 @@ export default function RideChat({
             e.preventDefault();
             sendMessage();
           }}
-          className="flex items-center gap-2 p-2.5 border-t border-[#c3c0b7] bg-[#eceae3]"
+          className="flex items-center gap-2 p-2.5 border-t border-[#c3c0b7] bg-[#dedcd5]/50"
         >
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Message..."
-            className="flex-1 rounded-xl clay-well clay-focus px-3.5 py-2 text-sm text-[#262b29] placeholder:text-[#7c827e]"
+            placeholder="Type a message to partner..."
+            className="flex-1 rounded-xl clay-well clay-focus px-3.5 py-2.5 text-xs sm:text-sm text-[#262b29] placeholder:text-[#7c827e]"
           />
           <button
             type="submit"
             disabled={sending || !input.trim()}
-            className="flex h-9 w-9 items-center justify-center rounded-xl clay-sage disabled:opacity-40 transition cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-xl clay-sage disabled:opacity-40 transition cursor-pointer shrink-0"
           >
             {sending ? (
               <Loader2 className="h-4 w-4 animate-spin" />

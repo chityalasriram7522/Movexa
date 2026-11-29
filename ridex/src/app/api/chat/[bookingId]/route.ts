@@ -3,6 +3,76 @@ import { auth } from "@/auth";
 import connectDB from "@/lib/db";
 import Booking from "@/models/booking.model";
 import ChatMessage from "@/models/chatMessage.model";
+import User from "@/models/user.model";
+import Vehicle from "@/models/vehicle.model";
+import { emitSocketEvent } from "@/lib/emitSocket";
+
+function generateAiDriverResponse(
+  userText: string,
+  vehicleModel: string,
+  pickupAddress: string
+): string {
+  const lower = userText.toLowerCase().trim();
+  const shortPickup =
+    pickupAddress.split(",").slice(0, 2).join(",").trim() || "your pickup spot";
+
+  if (
+    lower.includes("where") ||
+    lower.includes("bike") ||
+    lower.includes("car") ||
+    lower.includes("auto") ||
+    lower.includes("location") ||
+    lower.includes("far") ||
+    lower.includes("reach") ||
+    lower.includes("eta") ||
+    lower.includes("track")
+  ) {
+    return `I am on my way to ${shortPickup}! Riding your ${vehicleModel || "Movexa ride"}, arriving in about 1-2 minutes.`;
+  }
+
+  if (
+    lower.includes("hi") ||
+    lower.includes("hello") ||
+    lower.includes("hey") ||
+    lower.includes("good")
+  ) {
+    return `Hello! I am navigating to your pickup location now. Please be ready near ${shortPickup}.`;
+  }
+
+  if (
+    lower.includes("call") ||
+    lower.includes("phone") ||
+    lower.includes("ring") ||
+    lower.includes("number")
+  ) {
+    return "Sure! I will give you a phone call as soon as I pull up to the pickup point.";
+  }
+
+  if (
+    lower.includes("wait") ||
+    lower.includes("coming") ||
+    lower.includes("minute") ||
+    lower.includes("slow")
+  ) {
+    return "No problem at all! Take your time, I will wait at the designated pickup spot.";
+  }
+
+  if (
+    lower.includes("gate") ||
+    lower.includes("here") ||
+    lower.includes("standing") ||
+    lower.includes("outside") ||
+    lower.includes("entrance")
+  ) {
+    return `Understood! I will look out for you right at ${shortPickup}.`;
+  }
+
+  if (lower.includes("ok") || lower.includes("thanks") || lower.includes("thank")) {
+    return "You're welcome! See you shortly.";
+  }
+
+  return `Received your message: "${userText}". I am on route to ${shortPickup} and will arrive shortly!`;
+}
 
 export async function GET(
   _req: NextRequest,
@@ -69,7 +139,10 @@ export async function POST(
 
     await connectDB();
 
-    const booking = await Booking.findById(bookingId).select("user driver");
+    const booking = await Booking.findById(bookingId)
+      .select("user driver pickupAddress dropAddress vehicle")
+      .lean();
+
     if (!booking) {
       return NextResponse.json(
         { message: "Booking not found" },
@@ -86,13 +159,48 @@ export async function POST(
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 
+    // 1. Save user's message
     const message = await ChatMessage.create({
       bookingId,
       sender,
       text,
     });
 
-    return NextResponse.json({ message }, { status: 201 });
+    // 2. If passenger sent the message, check if driver is a fleet partner or if auto-reply should respond
+    let autoReplyMessage = null;
+    if (sender === "user") {
+      const driver = await User.findById(booking.driver).select("email role name").lean();
+      const isFleet =
+        driver?.email === "fleet@movexa.com" ||
+        driver?.name?.toLowerCase().includes("fleet") ||
+        driver?.role === "partner";
+
+      if (isFleet) {
+        const vehicle = await Vehicle.findById(booking.vehicle).select("vehicleModel type number").lean();
+        const replyText = generateAiDriverResponse(
+          text,
+          vehicle?.vehicleModel || "Movexa Priority Vehicle",
+          booking.pickupAddress
+        );
+
+        autoReplyMessage = await ChatMessage.create({
+          bookingId,
+          sender: "driver",
+          text: replyText,
+        });
+
+        // Broadcast to user socket
+        await emitSocketEvent("chat-message", booking.user.toString(), autoReplyMessage);
+      }
+    }
+
+    return NextResponse.json(
+      {
+        message,
+        autoReply: autoReplyMessage,
+      },
+      { status: 201 }
+    );
   } catch (error) {
     console.error("POST /api/chat/[bookingId] error:", error);
     return NextResponse.json(

@@ -162,30 +162,30 @@ export default function Nav({ onOpenAuth }: NavProps) {
 
   return (
     <>
-      <header className="fixed top-4 left-0 right-0 z-40 px-4">
-        <nav className="mx-auto max-w-6xl rounded-full clay-card px-4 sm:px-6 py-2.5 flex items-center justify-between">
-          <Link href={logoHref} className="flex items-center gap-2.5 group">
+      <header className="fixed top-4 left-0 right-0 z-40 px-3 sm:px-4">
+        <nav className="mx-auto max-w-6xl rounded-full clay-card px-3 sm:px-5 py-2 flex items-center justify-between gap-2 overflow-hidden shadow-xl">
+          <Link href={logoHref} className="flex items-center gap-2 group shrink-0">
             <div className="flex h-9 w-9 items-center justify-center rounded-full clay-sage transition-transform group-hover:scale-105">
               <Car className="h-5 w-5" />
             </div>
-            <span className="text-lg font-extrabold tracking-tight text-[#262b29]">
+            <span className="text-lg font-extrabold tracking-tight text-[#262b29] hidden sm:inline">
               Move<span className="text-[#5c7c6d]">xa</span>
             </span>
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-1.5 shrink-0 overflow-x-auto no-scrollbar">
             {user?.role === "partner" && isBookingView && (
               <>
                 <Link
                   href="/?view=home"
-                  className="rounded-full px-4 py-2 text-sm font-semibold text-[#4a514e] hover:bg-[#e1dfd7] hover:text-[#262b29] transition"
+                  className="rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-[#4a514e] hover:bg-[#e1dfd7] hover:text-[#262b29] transition whitespace-nowrap shrink-0"
                 >
                   Home
                 </Link>
                 <Link
                   href="/user/book"
-                  className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition whitespace-nowrap shrink-0 ${
                     pathname === "/user/book"
                       ? "clay-sage"
                       : "text-[#4a514e] hover:bg-[#e1dfd7] hover:text-[#262b29]"
@@ -195,7 +195,7 @@ export default function Nav({ onOpenAuth }: NavProps) {
                 </Link>
                 <Link
                   href="/user/bookings"
-                  className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition whitespace-nowrap shrink-0 ${
                     pathname === "/user/bookings"
                       ? "clay-sage"
                       : "text-[#4a514e] hover:bg-[#e1dfd7] hover:text-[#262b29]"
@@ -205,7 +205,7 @@ export default function Nav({ onOpenAuth }: NavProps) {
                 </Link>
                 <Link
                   href="/"
-                  className="rounded-full clay-pale-sage px-4 py-2 text-xs font-bold transition"
+                  className="rounded-full clay-pale-sage px-3.5 py-1.5 text-xs font-bold transition whitespace-nowrap shrink-0 hidden lg:inline-flex"
                 >
                   Partner Dashboard
                 </Link>
@@ -221,7 +221,7 @@ export default function Nav({ onOpenAuth }: NavProps) {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`relative flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
+                    className={`relative flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition whitespace-nowrap shrink-0 ${
                       active
                         ? "clay-sage"
                         : "text-[#4a514e] hover:bg-[#e1dfd7] hover:text-[#262b29]"
@@ -241,7 +241,7 @@ export default function Nav({ onOpenAuth }: NavProps) {
             {user?.role === "admin" && (
               <Link
                 href="/"
-                className="flex items-center gap-2 rounded-full clay-slate px-4 py-2 text-sm font-semibold"
+                className="flex items-center gap-2 rounded-full clay-slate px-3.5 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0"
               >
                 <ShieldCheck className="h-4 w-4" />
                 Admin Console
@@ -252,7 +252,7 @@ export default function Nav({ onOpenAuth }: NavProps) {
               <>
                 <Link
                   href="/user/book"
-                  className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition whitespace-nowrap shrink-0 ${
                     pathname === "/user/book"
                       ? "clay-sage"
                       : "text-[#4a514e] hover:bg-[#e1dfd7] hover:text-[#262b29]"
@@ -262,7 +262,7 @@ export default function Nav({ onOpenAuth }: NavProps) {
                 </Link>
                 <Link
                   href="/user/bookings"
-                  className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition whitespace-nowrap shrink-0 ${
                     pathname === "/user/bookings"
                       ? "clay-sage"
                       : "text-[#4a514e] hover:bg-[#e1dfd7] hover:text-[#262b29]"

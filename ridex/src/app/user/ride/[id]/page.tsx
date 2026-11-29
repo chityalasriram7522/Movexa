@@ -192,107 +192,111 @@ export default function UserLiveRidePage() {
   const dLon = driverCoords?.lon ?? pickupLon;
 
   return (
-    <div className="min-h-screen lg:h-screen bg-[#d2d0ca] text-[#262b29] lg:overflow-hidden">
+    <div className="min-h-screen bg-[#d2d0ca] text-[#262b29] pb-12">
       <Nav />
 
-      <div className="pt-16 lg:h-full lg:grid lg:grid-cols-12">
-        {/* Map */}
-        <div className="h-[360px] lg:h-full lg:col-span-8">
-          <LiveRideMap
-            bookingStatus={booking.bookingStatus}
-            driverLat={dLat}
-            driverLon={dLon}
-            pickupLat={pickupLat}
-            pickupLon={pickupLon}
-            dropLat={dropLat}
-            dropLon={dropLon}
-            pickupAddress={booking.pickupAddress}
-            dropAddress={booking.dropAddress}
-            onRouteUpdate={handleRouteUpdate}
-          />
-        </div>
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 pt-24 sm:pt-28">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Map Column */}
+          <div className="lg:col-span-7 xl:col-span-7 space-y-4 lg:sticky lg:top-24">
+            <div className="h-[380px] sm:h-[460px] lg:h-[600px] w-full rounded-3xl clay-card overflow-hidden shadow-lg">
+              <LiveRideMap
+                bookingStatus={booking.bookingStatus}
+                driverLat={dLat}
+                driverLon={dLon}
+                pickupLat={pickupLat}
+                pickupLon={pickupLon}
+                dropLat={dropLat}
+                dropLon={dropLon}
+                pickupAddress={booking.pickupAddress}
+                dropAddress={booking.dropAddress}
+                onRouteUpdate={handleRouteUpdate}
+              />
+            </div>
+          </div>
 
-        {/* Details & Chat Panel */}
-        <aside className="lg:col-span-4 lg:h-full lg:overflow-y-auto bg-[#eceae3] border-t lg:border-t-0 lg:border-l border-[#c3c0b7] p-5 sm:p-6 space-y-5">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <span className="inline-block rounded-full clay-pale-sage px-3 py-1 text-xs font-bold uppercase">
-                {booking.bookingStatus === "confirmed"
-                  ? "Driver Arriving"
-                  : booking.bookingStatus === "started"
-                    ? "On Trip"
-                    : booking.bookingStatus.replace("_", " ")}
-              </span>
-              <h1 className="text-xl font-extrabold text-[#262b29] mt-2">
-                {booking.driver?.name || "Movexa Partner"}
-              </h1>
-              {booking.vehicle && (
-                <p className="text-xs text-[#555b57] flex items-center gap-1.5 mt-0.5">
-                  <Car className="h-3.5 w-3.5 text-[#5c7c6d]" />
-                  {booking.vehicle.vehicleModel} &bull;{" "}
-                  <span className="font-mono uppercase font-semibold text-[#262b29]">
-                    {booking.vehicle.number}
-                  </span>
+          {/* Details & Chat Panel */}
+          <aside className="lg:col-span-5 xl:col-span-5 rounded-3xl clay-card p-5 sm:p-6 space-y-4 shadow-lg">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <span className="inline-block rounded-full clay-pale-sage px-3 py-1 text-xs font-bold uppercase">
+                  {booking.bookingStatus === "confirmed"
+                    ? "Driver Arriving"
+                    : booking.bookingStatus === "started"
+                      ? "On Trip"
+                      : booking.bookingStatus.replace("_", " ")}
+                </span>
+                <h1 className="text-xl font-extrabold text-[#262b29] mt-2">
+                  {booking.driver?.name || "Movexa Partner"}
+                </h1>
+                {booking.vehicle && (
+                  <p className="text-xs text-[#555b57] flex items-center gap-1.5 mt-0.5">
+                    <Car className="h-3.5 w-3.5 text-[#5c7c6d]" />
+                    {booking.vehicle.vehicleModel} &bull;{" "}
+                    <span className="font-mono uppercase font-semibold text-[#262b29]">
+                      {booking.vehicle.number}
+                    </span>
+                  </p>
+                )}
+              </div>
+
+              <a
+                href={`tel:${booking.driverMobileNumber}`}
+                className="inline-flex items-center gap-1.5 rounded-2xl clay-sage px-4 py-2.5 text-xs font-bold transition cursor-pointer"
+              >
+                <Phone className="h-4 w-4" />
+                Call
+              </a>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-2xl clay-well p-3">
+                <p className="text-[11px] font-semibold text-[#555b57] flex items-center gap-1">
+                  <Clock className="h-3.5 w-3.5 text-[#5c7c6d]" />
+                  Live ETA
                 </p>
-              )}
-            </div>
-
-            <a
-              href={`tel:${booking.driverMobileNumber}`}
-              className="inline-flex items-center gap-1.5 rounded-2xl clay-sage px-4 py-2.5 text-xs font-bold transition"
-            >
-              <Phone className="h-4 w-4" />
-              Call
-            </a>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl clay-well p-3">
-              <p className="text-[11px] font-semibold text-[#555b57] flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5 text-[#5c7c6d]" />
-                Live ETA
-              </p>
-              <p className="text-base font-extrabold text-[#262b29] mt-0.5">
-                {etaInfo.min > 0
-                  ? `${etaInfo.min} min (${etaInfo.km} km)`
-                  : "Tracking..."}
-              </p>
-            </div>
-            <div className="rounded-2xl clay-well p-3">
-              <p className="text-[11px] font-semibold text-[#555b57] flex items-center gap-1">
-                <IndianRupee className="h-3.5 w-3.5 text-[#5c7c6d]" />
-                Fare ({booking.paymentStatus.toUpperCase()})
-              </p>
-              <p className="text-base font-extrabold text-[#262b29] mt-0.5">
-                ₹{booking.fare}
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-2xl clay-well p-4 space-y-2.5 text-xs">
-            <div className="flex items-start gap-2">
-              <MapPin className="h-4 w-4 text-[#5c7c6d] shrink-0 mt-0.5" />
-              <div>
-                <p className="text-[#666c68]">Pickup</p>
-                <p className="text-[#262b29] font-medium">{booking.pickupAddress}</p>
+                <p className="text-base font-extrabold text-[#262b29] mt-0.5">
+                  {etaInfo.min > 0
+                    ? `${etaInfo.min} min (${etaInfo.km} km)`
+                    : "Tracking..."}
+                </p>
+              </div>
+              <div className="rounded-2xl clay-well p-3">
+                <p className="text-[11px] font-semibold text-[#555b57] flex items-center gap-1">
+                  <IndianRupee className="h-3.5 w-3.5 text-[#5c7c6d]" />
+                  Fare ({booking.paymentStatus.toUpperCase()})
+                </p>
+                <p className="text-base font-extrabold text-[#262b29] mt-0.5">
+                  ₹{booking.fare}
+                </p>
               </div>
             </div>
-            <div className="flex items-start gap-2">
-              <Navigation className="h-4 w-4 text-[#687c85] shrink-0 mt-0.5" />
-              <div>
-                <p className="text-[#666c68]">Drop</p>
-                <p className="text-[#262b29] font-medium">{booking.dropAddress}</p>
+
+            <div className="rounded-2xl clay-well p-4 space-y-2.5 text-xs">
+              <div className="flex items-start gap-2">
+                <MapPin className="h-4 w-4 text-[#5c7c6d] shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-[#666c68]">Pickup</p>
+                  <p className="text-[#262b29] font-medium">{booking.pickupAddress}</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-2">
+                <Navigation className="h-4 w-4 text-[#687c85] shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-[#666c68]">Drop</p>
+                  <p className="text-[#262b29] font-medium">{booking.dropAddress}</p>
+                </div>
               </div>
             </div>
-          </div>
 
-          <RideChat
-            bookingId={booking._id}
-            role="user"
-            disabled={booking.bookingStatus !== "confirmed"}
-          />
-        </aside>
-      </div>
+            <RideChat
+              bookingId={booking._id}
+              role="user"
+              disabled={booking.bookingStatus !== "confirmed"}
+            />
+          </aside>
+        </div>
+      </main>
     </div>
   );
 }
