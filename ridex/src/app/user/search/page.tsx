@@ -366,9 +366,15 @@ function SearchVehiclesContent() {
                   const active = selectedCategory === cat.id;
 
                   return (
-                    <button
+                    <div
                       key={cat.id}
-                      type="button"
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          setSelectedCategory(cat.id);
+                        }
+                      }}
                       onClick={() => setSelectedCategory(cat.id)}
                       className={`w-full flex items-center justify-between gap-3 rounded-2xl p-3.5 text-left transition cursor-pointer ${active
                         ? "clay-sage"
@@ -450,7 +456,7 @@ function SearchVehiclesContent() {
                           </button>
                         )}
                       </div>
-                    </button>
+                    </div>
                   );
                 })}
               </div>
