@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import connectDB from "@/lib/db";
 import Booking from "@/models/booking.model";
+import User from "@/models/user.model";
 import { emitSocketEvent } from "@/lib/emitSocket";
 
 export async function POST(
@@ -10,8 +11,8 @@ export async function POST(
 ) {
   try {
     const session = await auth();
-    if (!session?.user?.id || session.user.role !== "partner") {
-      return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+    if (!session?.user?.id) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 
     const { id } = await params;
@@ -24,13 +25,21 @@ export async function POST(
 
     await connectDB();
 
-    const booking = await Booking.findOne({
-      _id: id,
-      driver: session.user.id,
-    });
+    const booking = await Booking.findById(id);
 
     if (!booking) {
       return NextResponse.json({ message: "Ride not found" }, { status: 404 });
+    }
+
+    const isDriver = booking.driver.toString() === session.user.id;
+    const isOwner = booking.user.toString() === session.user.id;
+    const driverUser = await User.findById(booking.driver).select("email name").lean();
+    const isFleetDriver =
+      driverUser?.email === "fleet@movexa.com" ||
+      driverUser?.name?.toLowerCase().includes("fleet");
+
+    if (!isDriver && !(isOwner && isFleetDriver) && session.user.role !== "admin") {
+      return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 
     if (booking.bookingStatus !== "confirmed") {

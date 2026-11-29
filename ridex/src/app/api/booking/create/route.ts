@@ -109,7 +109,7 @@ export async function POST(req: NextRequest) {
       let fleetUser = await User.findOne({ email: "fleet@movexa.com" });
       if (!fleetUser) {
         fleetUser = await User.create({
-          name: `Movexa Fleet (${reqType.toUpperCase()})`,
+          name: "Movexa Fleet Partner",
           email: "fleet@movexa.com",
           role: "partner",
           partnerStatus: "approved",
@@ -117,6 +117,7 @@ export async function POST(req: NextRequest) {
           mobileNumber: "9876543210",
         });
       } else {
+        fleetUser.name = "Movexa Fleet Partner";
         fleetUser.role = "partner";
         fleetUser.partnerStatus = "approved";
         fleetUser.isOnline = true;

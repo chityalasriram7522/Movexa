@@ -79,6 +79,18 @@ export default function RideChat({
       setDriverTyping(false);
       setMessages((prev) => {
         if (msg._id && prev.some((m) => m._id === msg._id)) return prev;
+        // If an optimistic temp message matches this incoming message, replace it
+        const tempIdx = prev.findIndex(
+          (m) =>
+            m._id?.startsWith("temp-") &&
+            m.sender === msg.sender &&
+            m.text === msg.text
+        );
+        if (tempIdx !== -1) {
+          const updated = [...prev];
+          updated[tempIdx] = msg;
+          return sortMessagesAscending(updated);
+        }
         return sortMessagesAscending([...prev, msg]);
       });
     };
@@ -126,15 +138,16 @@ export default function RideChat({
       });
 
       const saved: ChatMessageItem = data.message;
-      const socket = getSocket();
-      socket.emit("chat-message", saved);
 
-      // Replace optimistic message with saved DB message
-      setMessages((prev) =>
-        sortMessagesAscending(
+      // Replace optimistic message with saved DB message, avoiding duplicates
+      setMessages((prev) => {
+        if (prev.some((m) => m._id === saved._id)) {
+          return prev.filter((m) => m._id !== tempId);
+        }
+        return sortMessagesAscending(
           prev.map((m) => (m._id === tempId ? saved : m))
-        )
-      );
+        );
+      });
 
       // If partner auto-reply is generated, show typing indicator then reveal below user's message
       if (data.autoReply) {
@@ -227,7 +240,7 @@ export default function RideChat({
             const isMine = msg.sender === role;
             return (
               <div
-                key={msg._id || idx}
+                key={msg._id ? `${msg._id}-${idx}` : `msg-${idx}`}
                 className={`flex ${isMine ? "justify-end" : "justify-start"}`}
               >
                 <div

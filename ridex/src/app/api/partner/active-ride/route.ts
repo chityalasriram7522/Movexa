@@ -12,7 +12,7 @@ export async function GET() {
 
     await connectDB();
 
-    const booking = await Booking.findOne({
+    let booking = await Booking.findOne({
       driver: session.user.id,
       bookingStatus: { $in: ["confirmed", "started"] },
     })
@@ -21,6 +21,19 @@ export async function GET() {
       .populate("vehicle", "type number vehicleModel imageUrl")
       .sort({ updatedAt: -1 })
       .lean();
+
+    if (!booking) {
+      // Allow partner / admin to manage testing rides or fleet rides they booked
+      booking = await Booking.findOne({
+        user: session.user.id,
+        bookingStatus: { $in: ["confirmed", "started"] },
+      })
+        .select("-pickupOtp -pickupOtpExpires -dropOtp -dropOtpExpires")
+        .populate("user", "name email mobileNumber")
+        .populate("vehicle", "type number vehicleModel imageUrl")
+        .sort({ updatedAt: -1 })
+        .lean();
+    }
 
     return NextResponse.json({ booking: booking || null }, { status: 200 });
   } catch (error) {

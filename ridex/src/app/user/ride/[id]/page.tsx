@@ -16,11 +16,34 @@ import {
   XCircle,
   AlertTriangle,
   KeyRound,
+  Banknote,
+  CreditCard,
+  CheckCircle2,
 } from "lucide-react";
 import Nav from "@/components/Nav";
 import RideChat from "@/components/RideChat";
 import CompletedScreen from "@/components/CompletedScreen";
 import { getSocket } from "@/lib/socket";
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => {
+      open: () => void;
+    };
+  }
+}
+
+function loadRazorpayScript(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (typeof window === "undefined") return resolve(false);
+    if (window.Razorpay) return resolve(true);
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
 
 const LiveRideMap = dynamic(() => import("@/components/LiveRideMap"), {
   ssr: false,
@@ -80,6 +103,149 @@ export default function UserLiveRidePage() {
   const [customReason, setCustomReason] = useState("");
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState("");
+
+  const [confirmingCash, setConfirmingCash] = useState(false);
+  const [payingOnline, setPayingOnline] = useState(false);
+  const [confirmError, setConfirmError] = useState("");
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
+  const [verifyNotice, setVerifyNotice] = useState("");
+
+  const handleConfirmCash = async () => {
+    if (!booking) return;
+    setConfirmingCash(true);
+    setConfirmError("");
+    try {
+      const { data } = await axios.get(`/api/booking/${booking._id}/confirm`);
+      if (data?.booking) {
+        setBooking(data.booking);
+      } else {
+        setBooking((prev) =>
+          prev
+            ? {
+                ...prev,
+                bookingStatus: "confirmed",
+                paymentStatus: "cash",
+              }
+            : null
+        );
+      }
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        setConfirmError(
+          err.response?.data?.message || "Failed to confirm cash ride"
+        );
+      } else {
+        setConfirmError("Failed to confirm cash ride");
+      }
+    } finally {
+      setConfirmingCash(false);
+    }
+  };
+
+  const handleOnlinePayment = async () => {
+    if (!booking) return;
+    setConfirmError("");
+    setPayingOnline(true);
+    try {
+      const loaded = await loadRazorpayScript();
+      if (!loaded || !window.Razorpay) {
+        setConfirmError("Failed to load Razorpay Checkout SDK");
+        setPayingOnline(false);
+        return;
+      }
+
+      const { data } = await axios.post("/api/payment/create", {
+        bookingId: booking._id,
+      });
+
+      const rzp = new window.Razorpay({
+        key: data.key,
+        amount: data.amount,
+        currency: data.currency,
+        name: "Movexa",
+        description: `Ride from ${booking.pickupAddress} to ${booking.dropAddress}`,
+        order_id: data.orderId,
+        handler: async (response: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) => {
+          try {
+            await axios.post("/api/payment/verify", {
+              bookingId: booking._id,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            });
+            const fresh = await axios.get(`/api/booking/${booking._id}`);
+            if (fresh.data?.booking) setBooking(fresh.data.booking);
+          } catch {
+            setConfirmError("Payment verification failed");
+          }
+        },
+        theme: {
+          color: "#5c7c6d",
+        },
+      });
+
+      rzp.open();
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        setConfirmError(
+          err.response?.data?.message || "Could not initiate payment"
+        );
+      } else {
+        setConfirmError("Could not initiate payment");
+      }
+    } finally {
+      setPayingOnline(false);
+    }
+  };
+
+  const handleVerifyPickupOtp = async () => {
+    if (!booking?.pickupOtp) return;
+    setVerifyingOtp(true);
+    setVerifyNotice("");
+    try {
+      await axios.post(`/api/partner/ride/${booking._id}/verify-pickup-otp`, {
+        otp: booking.pickupOtp,
+      });
+      const fresh = await axios.get(`/api/booking/${booking._id}`);
+      if (fresh.data?.booking) setBooking(fresh.data.booking);
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        setVerifyNotice(err.response?.data?.message || "Verification failed");
+      } else {
+        setVerifyNotice("Verification failed");
+      }
+    } finally {
+      setVerifyingOtp(false);
+    }
+  };
+
+  const handleVerifyDropOtp = async () => {
+    if (!booking?.dropOtp) return;
+    setVerifyingOtp(true);
+    setVerifyNotice("");
+    try {
+      await axios.post(`/api/partner/ride/${booking._id}/verify-drop-otp`, {
+        otp: booking.dropOtp,
+      });
+      setBooking((prev) =>
+        prev
+          ? { ...prev, bookingStatus: "completed", paymentStatus: "paid" }
+          : null
+      );
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        setVerifyNotice(err.response?.data?.message || "Verification failed");
+      } else {
+        setVerifyNotice("Verification failed");
+      }
+    } finally {
+      setVerifyingOtp(false);
+    }
+  };
 
   const handleCancelBooking = async () => {
     if (!booking) return;
@@ -217,12 +383,26 @@ export default function UserLiveRidePage() {
       );
     };
 
+    const onBookingConfirmed = ({
+      bookingId: id,
+    }: {
+      bookingId: string;
+      paymentStatus?: string;
+    }) => {
+      if (id === bookingId) {
+        axios.get(`/api/booking/${bookingId}`).then(({ data }) => {
+          if (data?.booking) setBooking(data.booking);
+        });
+      }
+    };
+
     socket.on("driver-location", onDriverLocation);
     socket.on("ride-started", onRideStarted);
     socket.on("ride-completed", onRideCompleted);
     socket.on("cancel-booking", onRideCancelled);
     socket.on("ride-cancelled", onRideCancelled);
     socket.on("otp-update", onOtpUpdate);
+    socket.on("booking-confirmed", onBookingConfirmed);
 
     return () => {
       socket.off("driver-location", onDriverLocation);
@@ -231,6 +411,7 @@ export default function UserLiveRidePage() {
       socket.off("cancel-booking", onRideCancelled);
       socket.off("ride-cancelled", onRideCancelled);
       socket.off("otp-update", onOtpUpdate);
+      socket.off("booking-confirmed", onBookingConfirmed);
     };
   }, [bookingId]);
 
@@ -412,7 +593,7 @@ export default function UserLiveRidePage() {
                       : booking.bookingStatus.replace("_", " ")}
                 </span>
                 <h1 className="text-lg sm:text-xl font-extrabold text-[#262b29] truncate mt-1">
-                  {booking.driver?.name || "Movexa Partner"}
+                  {booking.driver?.name?.replace(/\s*\([^)]*\)/, "") || "Movexa Fleet Partner"}
                 </h1>
                 {booking.vehicle && (
                   <p className="text-xs text-[#555b57] flex items-center gap-1.5 mt-0.5 truncate">
@@ -495,7 +676,56 @@ export default function UserLiveRidePage() {
               </div>
             </div>
 
-            {/* Live Verification OTP Banner */}
+            {/* Awaiting Payment: Confirm Cash or Pay Online */}
+            {booking.bookingStatus === "awaiting_payment" && (
+              <div className="rounded-2xl clay-card p-3.5 bg-[#eae8e1] border border-[#5c7c6d]/40 shadow-sm space-y-2.5 mt-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-extrabold text-[#262b29] text-xs uppercase tracking-wider flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+                    Driver Assigned & Ready
+                  </span>
+                  <span className="text-xs font-extrabold text-[#262b29]">₹{booking.fare}</span>
+                </div>
+                <p className="text-[11px] text-[#555b57]">
+                  Choose payment method to confirm ride & receive your 4-digit Pickup PIN:
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={handleConfirmCash}
+                    disabled={confirmingCash || payingOnline}
+                    className="rounded-xl clay-sage px-3 py-2 text-xs font-bold text-white transition hover:scale-[1.02] active:scale-98 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-50"
+                  >
+                    {confirmingCash ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Banknote className="h-3.5 w-3.5" />
+                    )}
+                    Pay Cash (₹{booking.fare})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleOnlinePayment}
+                    disabled={confirmingCash || payingOnline}
+                    className="rounded-xl clay-pill px-3 py-2 text-xs font-bold text-[#262b29] transition hover:scale-[1.02] active:scale-98 flex items-center justify-center gap-1.5 cursor-pointer border border-[#5c7c6d]/30 disabled:opacity-50"
+                  >
+                    {payingOnline ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#5c7c6d]" />
+                    ) : (
+                      <CreditCard className="h-3.5 w-3.5 text-[#5c7c6d]" />
+                    )}
+                    Pay Online
+                  </button>
+                </div>
+                {confirmError && (
+                  <p className="text-[11px] text-[#8a3f37] font-semibold bg-[#ebd8d5] p-2 rounded-xl">
+                    {confirmError}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Live Verification OTP Banner (Pickup & Drop) */}
             {((booking.bookingStatus === "confirmed" && booking.pickupOtp) ||
               (booking.bookingStatus === "started" && booking.dropOtp)) && (
               <div className="rounded-2xl clay-card p-3 flex items-center justify-between gap-3 shrink-0 mt-2.5 shadow-sm border border-[#5c7c6d]/40 bg-[#dedcd5]">
@@ -530,6 +760,69 @@ export default function UserLiveRidePage() {
                     ))}
                 </div>
               </div>
+            )}
+
+            {/* Movexa Fleet Self-Service Testing Controls */}
+            {(booking.driver?.name?.toLowerCase().includes("fleet") ||
+              booking.vehicle?.number?.startsWith("MOVEXA-") ||
+              booking.driverMobileNumber === "9876543210") && (
+              <>
+                {booking.bookingStatus === "confirmed" && booking.pickupOtp && (
+                  <div className="rounded-2xl clay-card p-3 bg-[#e8e6df] border border-[#5c7c6d]/30 text-xs space-y-2 mt-2 shrink-0 shadow-sm">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-[#262b29] flex items-center gap-1.5 text-[11px]">
+                        <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
+                        Movexa Fleet Simulation
+                      </span>
+                      <span className="text-[10px] text-[#555b57]">Self-Service Test</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleVerifyPickupOtp}
+                      disabled={verifyingOtp}
+                      className="w-full rounded-xl clay-sage px-3 py-2 text-xs font-bold text-white transition hover:scale-[1.01] active:scale-98 flex items-center justify-center gap-2 cursor-pointer shadow-sm disabled:opacity-50"
+                    >
+                      {verifyingOtp ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                      )}
+                      Start Ride (Driver verifies PIN {booking.pickupOtp})
+                    </button>
+                    {verifyNotice && (
+                      <p className="text-[11px] text-[#8a3f37] font-semibold">{verifyNotice}</p>
+                    )}
+                  </div>
+                )}
+
+                {booking.bookingStatus === "started" && booking.dropOtp && (
+                  <div className="rounded-2xl clay-card p-3 bg-[#e8e6df] border border-[#5c7c6d]/30 text-xs space-y-2 mt-2 shrink-0 shadow-sm">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-[#262b29] flex items-center gap-1.5 text-[11px]">
+                        <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
+                        Movexa Fleet Simulation
+                      </span>
+                      <span className="text-[10px] text-[#555b57]">Self-Service Test</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleVerifyDropOtp}
+                      disabled={verifyingOtp}
+                      className="w-full rounded-xl clay-sage px-3 py-2 text-xs font-bold text-white transition hover:scale-[1.01] active:scale-98 flex items-center justify-center gap-2 cursor-pointer shadow-sm disabled:opacity-50"
+                    >
+                      {verifyingOtp ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                      )}
+                      Complete Ride (Driver verifies PIN {booking.dropOtp})
+                    </button>
+                    {verifyNotice && (
+                      <p className="text-[11px] text-[#8a3f37] font-semibold">{verifyNotice}</p>
+                    )}
+                  </div>
+                )}
+              </>
             )}
 
             {/* Ride Chat fills the remaining height */}

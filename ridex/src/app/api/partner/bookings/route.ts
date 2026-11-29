@@ -13,7 +13,9 @@ export async function GET(req: NextRequest) {
     const statusFilter = req.nextUrl.searchParams.get("status");
     await connectDB();
 
-    const query: Record<string, unknown> = { driver: session.user.id };
+    const query: Record<string, unknown> = {
+      $or: [{ driver: session.user.id }, { user: session.user.id }],
+    };
     if (statusFilter && statusFilter !== "all") {
       query.bookingStatus = statusFilter;
     }
