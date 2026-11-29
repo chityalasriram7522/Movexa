@@ -38,7 +38,7 @@ export default function CompletedScreen({
           <p className="text-sm text-zinc-400 mt-1">
             {role === "driver"
               ? "Great job! Your earnings have been recorded."
-              : "Thank you for riding with RideX."}
+              : "Thank you for riding with Movexa."}
           </p>
         </div>
 

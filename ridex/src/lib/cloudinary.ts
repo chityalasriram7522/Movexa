@@ -8,7 +8,7 @@ cloudinary.config({
 
 export async function uploadOnCloudinary(
   file: File,
-  folder = "ridex"
+  folder = "movexa"
 ): Promise<string> {
   const arrayBuffer = await file.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);

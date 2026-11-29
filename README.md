@@ -1,6 +1,6 @@
-# RideX — Smart Multi-Partner Vehicle Booking Platform
+# Movexa — Smart Multi-Partner Vehicle Booking Platform
 
-RideX is a full-stack, multi-partner vehicle booking web application featuring a two-folder monorepo architecture:
+Movexa is a full-stack, multi-partner vehicle booking web application featuring a two-folder monorepo architecture:
 
 - **`ridex/`** — Next.js App Router (TypeScript, Tailwind CSS, Auth.js v5, Redux Toolkit, Leaflet + OSRM + Geoapify, Razorpay, Cloudinary, ZEGOCLOUD Video KYC, Google Gemini AI quick-reply chat, Recharts). Designed for Vercel deployment.
 - **`socket-server/`** — Standalone Node.js + Express + Socket.io + Mongoose real-time server for driver GPS presence, ride room tracking, REST-to-Socket event bridging, and live chat. Designed for Render deployment.

@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
     const order = await razorpay.orders.create({
       amount: Math.round(booking.fare * 100),
       currency: "INR",
-      receipt: `ridex_${booking._id.toString()}`,
+      receipt: `movexa_${booking._id.toString()}`,
     });
 
     return NextResponse.json(

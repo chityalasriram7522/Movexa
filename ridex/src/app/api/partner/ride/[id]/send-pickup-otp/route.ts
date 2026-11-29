@@ -42,7 +42,7 @@ export async function POST(
     if (customer?.email) {
       await sendMail({
         to: customer.email,
-        subject: "Your RideX Pickup OTP",
+        subject: "Your Movexa Pickup OTP",
         html: buildOtpEmailHtml(
           "Driver Has Arrived at Pickup",
           `Share this 4-digit Pickup OTP with your driver to start your trip to ${booking.dropAddress}. Valid for 5 minutes.`,

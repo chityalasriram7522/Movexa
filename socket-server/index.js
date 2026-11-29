@@ -44,7 +44,7 @@ const connectDB = async () => {
 };
 
 app.get("/", (_req, res) => {
-  res.json({ status: "ok", service: "ridex-socket-server" });
+  res.json({ status: "ok", service: "movexa-socket-server" });
 });
 
 app.get("/health", (_req, res) => {
@@ -143,6 +143,6 @@ io.on("connection", (socket) => {
 
 connectDB().then(() => {
   server.listen(PORT, () => {
-    console.log(`RideX Socket Server listening on port ${PORT}`);
+    console.log(`Movexa Socket Server listening on port ${PORT}`);
   });
 });

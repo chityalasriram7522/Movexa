@@ -190,7 +190,7 @@ export default function AuthModal({
 
             <div className="mb-6">
               <div className="inline-flex items-center gap-2 rounded-full bg-zinc-900 border border-zinc-800 px-3 py-1 text-xs font-semibold tracking-wide text-zinc-300 mb-3">
-                RideX Account
+                Movexa Account
               </div>
               <h2 className="text-2xl font-bold tracking-tight text-white">
                 {mode === "login" && "Welcome back"}
@@ -201,7 +201,7 @@ export default function AuthModal({
                 {mode === "login" &&
                   "Sign in to book rides or manage your partner fleet."}
                 {mode === "signup" &&
-                  "Join RideX in seconds with email OTP verification."}
+                  "Join Movexa in seconds with email OTP verification."}
                 {mode === "otp" && `Enter the 6-digit code sent to ${email}`}
               </p>
             </div>
@@ -439,7 +439,7 @@ export default function AuthModal({
               <div className="mt-6 text-center text-sm text-zinc-400">
                 {mode === "login" ? (
                   <>
-                    New to RideX?{" "}
+                    New to Movexa?{" "}
                     <button
                       type="button"
                       onClick={() => {

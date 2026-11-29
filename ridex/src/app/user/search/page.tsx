@@ -120,7 +120,7 @@ function SearchVehiclesContent() {
     const params = new URLSearchParams({
       vehicleId: v._id,
       driverId: v.driver?._id || v.owner,
-      driverName: v.driver?.name || "RideX Partner",
+      driverName: v.driver?.name || "Movexa Partner",
       driverMobile: v.driver?.mobileNumber || "",
       vehicleModel: v.vehicleModel,
       vehicleNumber: v.number,

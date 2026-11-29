@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
 
     let imageUrl = vehicle.imageUrl;
     if (imageFile && imageFile.size > 0) {
-      imageUrl = await uploadOnCloudinary(imageFile, "ridex/vehicles");
+      imageUrl = await uploadOnCloudinary(imageFile, "movexa/vehicles");
     }
 
     if (!imageUrl) {

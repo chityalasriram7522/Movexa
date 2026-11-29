@@ -1,7 +1,7 @@
 {
-  "name": "ridex-socket-server",
+  "name": "movexa-socket-server",
   "version": "1.0.0",
-  "description": "RideX real-time Socket.io tracking, notifications, and chat server",
+  "description": "Movexa real-time Socket.io tracking, notifications, and chat server",
   "main": "index.js",
   "type": "module",
   "scripts": {

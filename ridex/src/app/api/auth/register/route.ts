@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
 
     await sendMail({
       to: email,
-      subject: "Verify your RideX account",
+      subject: "Verify your Movexa account",
       html: buildOtpEmailHtml(
         "Email Verification Code",
         "Enter this 6-digit code to verify your email address. It expires in 10 minutes.",

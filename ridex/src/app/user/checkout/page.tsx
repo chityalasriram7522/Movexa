@@ -54,7 +54,7 @@ function CheckoutContent() {
 
   const vehicleId = searchParams.get("vehicleId") || "";
   const driverId = searchParams.get("driverId") || "";
-  const driverName = searchParams.get("driverName") || "RideX Partner";
+  const driverName = searchParams.get("driverName") || "Movexa Partner";
   const vehicleModel = searchParams.get("vehicleModel") || "";
   const vehicleNumber = searchParams.get("vehicleNumber") || "";
   const vehicleImage = searchParams.get("vehicleImage") || "";
@@ -214,7 +214,7 @@ function CheckoutContent() {
         key: data.key,
         amount: data.amount,
         currency: data.currency,
-        name: "RideX",
+        name: "Movexa",
         description: `Ride from ${pickupAddress} to ${dropAddress}`,
         order_id: data.orderId,
         handler: async (response: {

@@ -145,7 +145,7 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
 
   const handleStartKyc = async (partnerId: string, partnerName: string) => {
     setError("");
-    const roomId = `ridex-kyc-${partnerId}`;
+    const roomId = `movexa-kyc-${partnerId}`;
     setBusyId(partnerId);
     try {
       await axios.post("/api/admin/video-kyc", {
@@ -238,7 +238,7 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-zinc-900 border border-zinc-800 px-3 py-1 text-xs font-semibold text-emerald-400 mb-2">
               <ShieldCheck className="h-3.5 w-3.5" />
-              RideX Admin Control Center
+              Movexa Admin Control Center
             </div>
             <h1 className="text-3xl font-extrabold tracking-tight text-white">
               Welcome, {adminName}

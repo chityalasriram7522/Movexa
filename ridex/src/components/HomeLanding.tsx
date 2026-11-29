@@ -218,7 +218,7 @@ export default function HomeLanding() {
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-zinc-900 border border-zinc-700 px-8 py-4 text-base font-semibold text-white hover:bg-zinc-800 transition cursor-pointer"
             >
               <Navigation className="h-4 w-4" />
-              Drive with RideX
+              Drive with Movexa
             </button>
           </motion.div>
         </div>
@@ -342,7 +342,7 @@ export default function HomeLanding() {
           <div>
             <div className="flex items-center gap-2">
               <Car className="h-5 w-5 text-white" />
-              <span className="font-extrabold text-white text-lg">RideX</span>
+              <span className="font-extrabold text-white text-lg">Movexa</span>
             </div>
             <p className="text-xs text-zinc-500 mt-1">
               Smart Multi-Partner Vehicle Booking Platform. Built for speed,
@@ -387,7 +387,7 @@ export default function HomeLanding() {
           </div>
 
           <p className="text-xs text-zinc-500">
-            © {new Date().getFullYear()} RideX. All rights reserved.
+            © {new Date().getFullYear()} Movexa. All rights reserved.
           </p>
         </div>
       </footer>

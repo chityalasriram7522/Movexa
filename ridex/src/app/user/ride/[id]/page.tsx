@@ -224,7 +224,7 @@ export default function UserLiveRidePage() {
                     : booking.bookingStatus.replace("_", " ")}
               </span>
               <h1 className="text-xl font-extrabold text-white mt-2">
-                {booking.driver?.name || "RideX Partner"}
+                {booking.driver?.name || "Movexa Partner"}
               </h1>
               {booking.vehicle && (
                 <p className="text-xs text-zinc-400 flex items-center gap-1.5 mt-0.5">

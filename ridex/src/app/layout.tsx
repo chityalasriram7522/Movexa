@@ -6,7 +6,7 @@ import InitUser from "@/components/InitUser";
 import GeoUpdater from "@/components/GeoUpdater";
 
 export const metadata: Metadata = {
-  title: "RideX — Smart Vehicle Booking Platform",
+  title: "Movexa — Smart Vehicle Booking Platform",
   description:
     "Multi-partner smart vehicle booking platform for bikes, autos, cars, loading vans, and trucks with real-time tracking and live fare estimation.",
 };

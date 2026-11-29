@@ -30,13 +30,13 @@ export async function POST(req: NextRequest) {
 
     const [aadharUrl, licenseUrl, rcUrl] = await Promise.all([
       aadharFile && aadharFile.size > 0
-        ? uploadOnCloudinary(aadharFile, "ridex/docs")
+        ? uploadOnCloudinary(aadharFile, "movexa/docs")
         : Promise.resolve(existingDocs?.aadharUrl),
       licenseFile && licenseFile.size > 0
-        ? uploadOnCloudinary(licenseFile, "ridex/docs")
+        ? uploadOnCloudinary(licenseFile, "movexa/docs")
         : Promise.resolve(existingDocs?.licenseUrl),
       rcFile && rcFile.size > 0
-        ? uploadOnCloudinary(rcFile, "ridex/docs")
+        ? uploadOnCloudinary(rcFile, "movexa/docs")
         : Promise.resolve(existingDocs?.rcUrl),
     ]);
 

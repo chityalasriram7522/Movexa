@@ -107,7 +107,7 @@ export default function Nav({ onOpenAuth }: NavProps) {
               <Car className="h-5 w-5" />
             </div>
             <span className="text-lg font-extrabold tracking-tight text-white">
-              Ride<span className="text-zinc-400">X</span>
+              Move<span className="text-zinc-400">xa</span>
             </span>
           </Link>
 
