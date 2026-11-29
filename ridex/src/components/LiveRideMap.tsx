@@ -60,7 +60,7 @@ export default function LiveRideMap({
     () =>
       L.divIcon({
         className: "",
-        html: `<div style="width:24px;height:24px;border-radius:9999px;background:#ffffff;border:4px solid #09090b;box-shadow:0 0 0 4px rgba(255,255,255,0.25);"></div>`,
+        html: `<div style="width:24px;height:24px;border-radius:9999px;background:#7e978b;border:4px solid #f7f5f0;box-shadow:0 0 0 4px rgba(126,151,139,0.35);"></div>`,
         iconSize: [24, 24],
         iconAnchor: [12, 12],
       }),
@@ -71,7 +71,7 @@ export default function LiveRideMap({
     () =>
       L.divIcon({
         className: "",
-        html: `<div style="width:18px;height:18px;border-radius:9999px;background:#10b981;border:3px solid #ffffff;"></div>`,
+        html: `<div style="width:18px;height:18px;border-radius:9999px;background:#70848d;border:3px solid #f7f5f0;"></div>`,
         iconSize: [18, 18],
         iconAnchor: [9, 9],
       }),
@@ -82,7 +82,7 @@ export default function LiveRideMap({
     () =>
       L.divIcon({
         className: "",
-        html: `<div style="width:18px;height:18px;border-radius:4px;background:#f43f5e;border:3px solid #ffffff;"></div>`,
+        html: `<div style="width:18px;height:18px;border-radius:4px;background:#a9a4c7;border:3px solid #f7f5f0;"></div>`,
         iconSize: [18, 18],
         iconAnchor: [9, 9],
       }),
@@ -142,7 +142,7 @@ export default function LiveRideMap({
     >
       <TileLayer
         attribution="&copy; CARTO"
-        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+        url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
       />
 
       <FitLiveBounds points={boundsPoints} />
@@ -151,8 +151,8 @@ export default function LiveRideMap({
         <Polyline
           positions={routeCoords}
           pathOptions={{
-            color: "#d97757",
-            weight: 4,
+            color: "#5c7c6d",
+            weight: 4.5,
             opacity: 0.95,
             dashArray: isStarted ? undefined : "8, 8",
           }}

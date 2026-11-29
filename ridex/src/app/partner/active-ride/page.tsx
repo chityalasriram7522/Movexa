@@ -216,20 +216,20 @@ export default function PartnerActiveRidePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-zinc-950 text-white flex items-center justify-center">
+      <div className="min-h-screen bg-[#d2d0ca] text-[#262b29] flex items-center justify-center">
         <Nav />
-        <Loader2 className="h-8 w-8 animate-spin" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#5c7c6d]" />
       </div>
     );
   }
 
   if (!booking) {
     return (
-      <div className="min-h-screen bg-zinc-950 text-zinc-50">
+      <div className="min-h-screen bg-[#d2d0ca] text-[#262b29]">
         <Nav />
         <div className="mx-auto max-w-lg px-4 pt-36 text-center space-y-3">
-          <h1 className="text-2xl font-bold text-white">No Active Ride</h1>
-          <p className="text-sm text-zinc-400">
+          <h1 className="text-2xl font-extrabold text-[#262b29]">No Active Ride</h1>
+          <p className="text-sm text-[#555b57]">
             Accept a pending request and wait for customer confirmation to start
             an active ride.
           </p>
@@ -240,7 +240,7 @@ export default function PartnerActiveRidePage() {
 
   if (booking.bookingStatus === "completed") {
     return (
-      <div className="min-h-screen bg-zinc-950 text-zinc-50">
+      <div className="min-h-screen bg-[#d2d0ca] text-[#262b29]">
         <Nav />
         <div className="pt-20">
           <CompletedScreen
@@ -264,19 +264,19 @@ export default function PartnerActiveRidePage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-950 border border-zinc-800 px-3 py-1 text-xs font-semibold uppercase text-emerald-400">
+          <span className="inline-flex items-center gap-1.5 rounded-full clay-pale-sage px-3 py-1 text-xs font-bold uppercase">
             {booking.bookingStatus === "confirmed"
               ? "Heading to Pickup"
               : "Trip in Progress"}
           </span>
-          <h2 className="text-xl font-extrabold text-white mt-2">
+          <h2 className="text-xl font-extrabold text-[#262b29] mt-2">
             {booking.user?.name || "Customer"}
           </h2>
         </div>
 
         <a
           href={`tel:${booking.userMobileNumber}`}
-          className="inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-2.5 text-xs font-bold text-zinc-950 hover:bg-zinc-200 transition"
+          className="inline-flex items-center gap-2 rounded-2xl clay-sage px-4 py-2.5 text-xs font-bold transition"
         >
           <Phone className="h-4 w-4" />
           Call
@@ -284,53 +284,53 @@ export default function PartnerActiveRidePage() {
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-2xl bg-zinc-950 border border-zinc-800 p-3">
-          <p className="text-[11px] text-zinc-400 flex items-center gap-1">
-            <Clock className="h-3.5 w-3.5" />
+        <div className="rounded-2xl clay-well p-3">
+          <p className="text-[11px] font-semibold text-[#555b57] flex items-center gap-1">
+            <Clock className="h-3.5 w-3.5 text-[#5c7c6d]" />
             Live ETA
           </p>
-          <p className="text-base font-bold text-white mt-0.5">
+          <p className="text-base font-extrabold text-[#262b29] mt-0.5">
             {etaInfo.min > 0 ? `${etaInfo.min} min (${etaInfo.km} km)` : "Calculating..."}
           </p>
         </div>
-        <div className="rounded-2xl bg-zinc-950 border border-zinc-800 p-3">
-          <p className="text-[11px] text-zinc-400 flex items-center gap-1">
-            <IndianRupee className="h-3.5 w-3.5" />
+        <div className="rounded-2xl clay-well p-3">
+          <p className="text-[11px] font-semibold text-[#555b57] flex items-center gap-1">
+            <IndianRupee className="h-3.5 w-3.5 text-[#5c7c6d]" />
             Fare ({booking.paymentStatus.toUpperCase()})
           </p>
-          <p className="text-base font-bold text-white mt-0.5">
+          <p className="text-base font-extrabold text-[#262b29] mt-0.5">
             ₹{booking.fare}
           </p>
         </div>
       </div>
 
-      <div className="rounded-2xl bg-zinc-950 border border-zinc-800 p-3.5 space-y-2 text-xs">
+      <div className="rounded-2xl clay-well p-3.5 space-y-2 text-xs">
         {booking.bookingStatus === "confirmed" && (
           <div className="flex items-start gap-2">
-            <MapPin className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+            <MapPin className="h-4 w-4 text-[#5c7c6d] shrink-0 mt-0.5" />
             <div>
-              <p className="text-zinc-500">Pickup</p>
-              <p className="text-zinc-200">{booking.pickupAddress}</p>
+              <p className="text-[#666c68]">Pickup</p>
+              <p className="text-[#262b29] font-medium">{booking.pickupAddress}</p>
             </div>
           </div>
         )}
         <div className="flex items-start gap-2">
-          <Navigation className="h-4 w-4 text-white shrink-0 mt-0.5" />
+          <Navigation className="h-4 w-4 text-[#687c85] shrink-0 mt-0.5" />
           <div>
-            <p className="text-zinc-500">Drop</p>
-            <p className="text-zinc-200">{booking.dropAddress}</p>
+            <p className="text-[#666c68]">Drop</p>
+            <p className="text-[#262b29] font-medium">{booking.dropAddress}</p>
           </div>
         </div>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+        <div className="rounded-2xl border border-[#c4685e]/40 bg-[#eed8d5] px-3 py-2 text-xs font-medium text-[#8a3f37]">
           {error}
         </div>
       )}
 
       {notice && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
+        <div className="flex items-center gap-2 rounded-2xl border border-[#7e978b]/40 bg-[#d7e2da] px-3 py-2 text-xs font-medium text-[#3b5748]">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{notice}</span>
         </div>
@@ -341,7 +341,7 @@ export default function PartnerActiveRidePage() {
         <button
           onClick={handleSendPickupOtp}
           disabled={actionLoading}
-          className="w-full rounded-2xl bg-emerald-500 py-3.5 text-sm font-bold text-zinc-950 hover:bg-emerald-400 transition cursor-pointer"
+          className="w-full rounded-2xl clay-sage py-3.5 text-sm font-bold transition cursor-pointer"
         >
           {actionLoading ? "Sending OTP..." : "I Have Arrived at Pickup"}
         </button>
@@ -351,7 +351,7 @@ export default function PartnerActiveRidePage() {
         <form onSubmit={handleVerifyPickupOtp} className="space-y-2.5">
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <KeyRound className="absolute left-3 top-3 h-4 w-4 text-zinc-500" />
+              <KeyRound className="absolute left-3 top-3 h-4 w-4 text-[#666c68]" />
               <input
                 type="text"
                 inputMode="numeric"
@@ -360,13 +360,13 @@ export default function PartnerActiveRidePage() {
                 value={otpInput}
                 onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ""))}
                 placeholder="4-digit Pickup OTP"
-                className="w-full rounded-xl bg-zinc-950 border border-zinc-700 pl-9 pr-3 py-2.5 text-sm text-white"
+                className="w-full rounded-xl clay-well clay-focus pl-9 pr-3 py-2.5 text-sm text-[#262b29]"
               />
             </div>
             <button
               type="submit"
               disabled={actionLoading}
-              className="rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-zinc-950 cursor-pointer"
+              className="rounded-xl clay-sage px-4 py-2.5 text-xs font-bold cursor-pointer"
             >
               Verify & Start
             </button>
@@ -374,7 +374,7 @@ export default function PartnerActiveRidePage() {
           <button
             type="button"
             onClick={handleSendPickupOtp}
-            className="text-xs text-zinc-400 hover:text-white underline"
+            className="text-xs text-[#555b57] hover:text-[#262b29] underline"
           >
             Resend Pickup OTP
           </button>
@@ -385,7 +385,7 @@ export default function PartnerActiveRidePage() {
         <button
           onClick={handleSendDropOtp}
           disabled={actionLoading}
-          className="w-full rounded-2xl bg-white py-3.5 text-sm font-bold text-zinc-950 hover:bg-zinc-200 transition cursor-pointer"
+          className="w-full rounded-2xl clay-slate py-3.5 text-sm font-bold transition cursor-pointer"
         >
           {actionLoading ? "Sending OTP..." : "Mark as Dropped"}
         </button>
@@ -395,7 +395,7 @@ export default function PartnerActiveRidePage() {
         <form onSubmit={handleVerifyDropOtp} className="space-y-2.5">
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <KeyRound className="absolute left-3 top-3 h-4 w-4 text-zinc-500" />
+              <KeyRound className="absolute left-3 top-3 h-4 w-4 text-[#666c68]" />
               <input
                 type="text"
                 inputMode="numeric"
@@ -404,13 +404,13 @@ export default function PartnerActiveRidePage() {
                 value={otpInput}
                 onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ""))}
                 placeholder="4-digit Drop OTP"
-                className="w-full rounded-xl bg-zinc-950 border border-zinc-700 pl-9 pr-3 py-2.5 text-sm text-white"
+                className="w-full rounded-xl clay-well clay-focus pl-9 pr-3 py-2.5 text-sm text-[#262b29]"
               />
             </div>
             <button
               type="submit"
               disabled={actionLoading}
-              className="rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-zinc-950 cursor-pointer"
+              className="rounded-xl clay-sage px-4 py-2.5 text-xs font-bold cursor-pointer"
             >
               Complete Ride
             </button>
@@ -418,7 +418,7 @@ export default function PartnerActiveRidePage() {
           <button
             type="button"
             onClick={handleSendDropOtp}
-            className="text-xs text-zinc-400 hover:text-white underline"
+            className="text-xs text-[#555b57] hover:text-[#262b29] underline"
           >
             Resend Drop OTP
           </button>
@@ -434,12 +434,12 @@ export default function PartnerActiveRidePage() {
   );
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-zinc-950 text-zinc-50 relative">
+    <div className="h-screen w-screen overflow-hidden bg-[#d2d0ca] text-[#262b29] relative">
       <Nav />
 
       <div className="h-full w-full pt-16 lg:grid lg:grid-cols-12">
         {/* Desktop Side Panel */}
-        <aside className="hidden lg:block lg:col-span-4 h-full overflow-y-auto bg-zinc-900 border-r border-zinc-800 p-6">
+        <aside className="hidden lg:block lg:col-span-4 h-full overflow-y-auto bg-[#eceae3] border-r border-[#c3c0b7] p-6">
           {PanelContent}
         </aside>
 
@@ -465,11 +465,11 @@ export default function PartnerActiveRidePage() {
         initial={false}
         animate={{ y: mobileExpanded ? 0 : "calc(100% - 76px)" }}
         transition={{ type: "spring", damping: 28, stiffness: 280 }}
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-[500] max-h-[80vh] overflow-y-auto rounded-t-3xl bg-zinc-900 border-t border-zinc-800 p-5 shadow-2xl"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-[500] max-h-[80vh] overflow-y-auto rounded-t-3xl clay-card p-5"
       >
         <button
           onClick={() => setMobileExpanded((e) => !e)}
-          className="w-full flex items-center justify-center gap-2 pb-3 text-xs font-semibold text-zinc-400"
+          className="w-full flex items-center justify-center gap-2 pb-3 text-xs font-bold text-[#555b57]"
         >
           {mobileExpanded ? (
             <>

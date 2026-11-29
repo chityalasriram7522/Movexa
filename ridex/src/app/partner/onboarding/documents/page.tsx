@@ -101,36 +101,36 @@ export default function OnboardingDocumentsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-50 pb-16">
+    <div className="min-h-screen bg-[#d2d0ca] text-[#262b29] pb-16">
       <Nav />
 
       <main className="mx-auto max-w-2xl px-4 pt-28">
-        <div className="rounded-3xl bg-zinc-900 border border-zinc-800 p-6 sm:p-8 space-y-6">
+        <div className="rounded-3xl clay-card p-6 sm:p-8 space-y-6">
           <div>
-            <span className="inline-block rounded-full bg-zinc-950 border border-zinc-800 px-3 py-1 text-xs font-semibold text-zinc-300 mb-3">
+            <span className="inline-block rounded-full clay-pale-sage px-3.5 py-1 text-xs font-bold mb-3">
               Step 2 of 8 &bull; Document Verification
             </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#262b29]">
               Upload Partner Documents
             </h1>
-            <p className="text-sm text-zinc-400 mt-1">
+            <p className="text-sm text-[#555b57] mt-1">
               Upload clear photos or PDFs of your Aadhaar, Driving License, and
               Vehicle RC.
             </p>
           </div>
 
           {existing?.status === "rejected" && existing.rejectionReason && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-200">
-              <AlertCircle className="h-5 w-5 text-red-400 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2.5 rounded-2xl border border-[#d6b6b0] bg-[#eed8d5] p-4 text-sm text-[#8a3f37]">
+              <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold">Previous submission rejected</p>
+                <p className="font-bold">Previous submission rejected</p>
                 <p className="text-xs mt-0.5">{existing.rejectionReason}</p>
               </div>
             </div>
           )}
 
           {error && (
-            <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+            <div className="rounded-2xl border border-[#c4685e]/40 bg-[#eed8d5] px-4 py-3 text-sm font-medium text-[#8a3f37]">
               {error}
             </div>
           )}
@@ -139,22 +139,22 @@ export default function OnboardingDocumentsPage() {
             {fields.map((field) => (
               <label
                 key={field.label}
-                className="block rounded-2xl bg-zinc-950 border border-dashed border-zinc-700 hover:border-white p-5 transition cursor-pointer"
+                className="block rounded-2xl clay-well border-dashed border-2 border-[#adaaa0] hover:border-[#7e978b] p-5 transition cursor-pointer"
               >
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-900 text-white">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl clay-pill">
                       {field.file || field.existingUrl ? (
-                        <CheckCircle2 className="h-5 w-5 text-emerald-400" />
+                        <CheckCircle2 className="h-5 w-5 text-[#5c7c6d]" />
                       ) : (
-                        <FileUp className="h-5 w-5" />
+                        <FileUp className="h-5 w-5 text-[#555b57]" />
                       )}
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-white">
+                      <p className="text-sm font-bold text-[#262b29]">
                         {field.label}
                       </p>
-                      <p className="text-xs text-zinc-400 mt-0.5">
+                      <p className="text-xs text-[#555b57] mt-0.5">
                         {field.file
                           ? field.file.name
                           : field.existingUrl
@@ -163,7 +163,7 @@ export default function OnboardingDocumentsPage() {
                       </p>
                     </div>
                   </div>
-                  <span className="rounded-full bg-zinc-900 border border-zinc-800 px-3 py-1 text-xs font-medium text-zinc-300">
+                  <span className="rounded-full clay-pill px-3 py-1 text-xs font-bold text-[#262b29]">
                     Choose File
                   </span>
                 </div>
@@ -181,7 +181,7 @@ export default function OnboardingDocumentsPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 rounded-2xl bg-white py-3.5 text-sm font-bold text-zinc-950 hover:bg-zinc-200 disabled:opacity-60 transition cursor-pointer mt-2"
+              className="w-full flex items-center justify-center gap-2 rounded-2xl clay-sage py-3.5 text-sm font-bold disabled:opacity-60 transition cursor-pointer mt-2"
             >
               {loading ? (
                 <>

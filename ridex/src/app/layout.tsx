@@ -18,7 +18,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full bg-zinc-950 text-zinc-50 flex flex-col font-sans">
+      <body className="min-h-full bg-[#d2d0ca] text-[#262b29] flex flex-col font-sans">
         <AppProviders>
           <InitUser />
           <GeoUpdater />

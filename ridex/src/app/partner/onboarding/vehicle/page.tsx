@@ -81,32 +81,32 @@ export default function OnboardingVehiclePage() {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-50 pb-16">
+    <div className="min-h-screen bg-[#d2d0ca] text-[#262b29] pb-16">
       <Nav />
 
       <main className="mx-auto max-w-2xl px-4 pt-28">
-        <div className="rounded-3xl bg-zinc-900 border border-zinc-800 p-6 sm:p-8 space-y-6">
+        <div className="rounded-3xl clay-card p-6 sm:p-8 space-y-6">
           <div>
-            <span className="inline-block rounded-full bg-zinc-950 border border-zinc-800 px-3 py-1 text-xs font-semibold text-zinc-300 mb-3">
+            <span className="inline-block rounded-full clay-pale-sage px-3.5 py-1 text-xs font-bold mb-3">
               Step 1 of 8 &bull; Vehicle Registration
             </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#262b29]">
               Register Your Vehicle
             </h1>
-            <p className="text-sm text-zinc-400 mt-1">
+            <p className="text-sm text-[#555b57] mt-1">
               Select your vehicle category and enter registration details.
             </p>
           </div>
 
           {error && (
-            <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+            <div className="rounded-2xl border border-[#c4685e]/40 bg-[#eed8d5] px-4 py-3 text-sm font-medium text-[#8a3f37]">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-3">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#555b57] mb-3">
                 Vehicle Type
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
@@ -118,10 +118,10 @@ export default function OnboardingVehiclePage() {
                       key={vt.id}
                       type="button"
                       onClick={() => setType(vt.id)}
-                      className={`relative rounded-2xl border p-3.5 text-left transition cursor-pointer ${
+                      className={`relative rounded-2xl p-3.5 text-left transition cursor-pointer ${
                         active
-                          ? "bg-white text-zinc-950 border-white"
-                          : "bg-zinc-950 text-zinc-300 border-zinc-800 hover:border-zinc-700"
+                          ? "clay-sage"
+                          : "clay-pill text-[#262b29] hover:scale-[1.02]"
                       }`}
                     >
                       {active && (
@@ -131,7 +131,7 @@ export default function OnboardingVehiclePage() {
                       <p className="text-sm font-bold">{vt.label}</p>
                       <p
                         className={`text-[11px] ${
-                          active ? "text-zinc-600" : "text-zinc-500"
+                          active ? "text-[#e9e7e1]" : "text-[#555b57]"
                         }`}
                       >
                         {vt.desc}
@@ -143,7 +143,7 @@ export default function OnboardingVehiclePage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+              <label className="block text-xs font-bold text-[#4a514e] mb-1.5">
                 Vehicle Registration Number
               </label>
               <input
@@ -152,12 +152,12 @@ export default function OnboardingVehiclePage() {
                 value={number}
                 onChange={(e) => handleNumberChange(e.target.value)}
                 placeholder="e.g. MH12AB1234"
-                className="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-4 py-3 text-sm font-mono uppercase text-white placeholder:text-zinc-600 focus:outline-none focus:border-white"
+                className="w-full rounded-2xl clay-well clay-focus px-4 py-3 text-sm font-mono uppercase text-[#262b29] placeholder:text-[#7c827e]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+              <label className="block text-xs font-bold text-[#4a514e] mb-1.5">
                 Vehicle Model & Make
               </label>
               <input
@@ -166,14 +166,14 @@ export default function OnboardingVehiclePage() {
                 value={vehicleModel}
                 onChange={(e) => setVehicleModel(e.target.value)}
                 placeholder="e.g. Swift Dzire / Honda Activa / Tata Ace"
-                className="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white"
+                className="w-full rounded-2xl clay-well clay-focus px-4 py-3 text-sm text-[#262b29] placeholder:text-[#7c827e]"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 rounded-2xl bg-white py-3.5 text-sm font-bold text-zinc-950 hover:bg-zinc-200 disabled:opacity-60 transition cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 rounded-2xl clay-sage py-3.5 text-sm font-bold disabled:opacity-60 transition cursor-pointer"
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

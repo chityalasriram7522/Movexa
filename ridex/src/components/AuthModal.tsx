@@ -169,7 +169,7 @@ export default function AuthModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#262b29]/45 backdrop-blur-md p-4"
           onClick={onClose}
         >
           <motion.div
@@ -178,26 +178,26 @@ export default function AuthModal({
             exit={{ opacity: 0, scale: 0.94, y: 16 }}
             transition={{ type: "spring", damping: 25, stiffness: 320 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-md rounded-3xl bg-zinc-950 border border-zinc-800 p-6 sm:p-8 shadow-2xl text-zinc-50"
+            className="relative w-full max-w-md rounded-3xl clay-card p-6 sm:p-8 text-[#262b29]"
           >
             <button
               onClick={onClose}
               aria-label="Close modal"
-              className="absolute right-5 top-5 rounded-full p-2 text-zinc-400 hover:bg-zinc-900 hover:text-white transition"
+              className="absolute right-5 top-5 rounded-full p-2 clay-pill text-[#4a514e] hover:text-[#262b29] transition cursor-pointer"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
 
             <div className="mb-6">
-              <div className="inline-flex items-center gap-2 rounded-full bg-zinc-900 border border-zinc-800 px-3 py-1 text-xs font-semibold tracking-wide text-zinc-300 mb-3">
+              <div className="inline-flex items-center gap-2 rounded-full clay-pale-sage px-3 py-1 text-xs font-bold tracking-wide mb-3">
                 Movexa Account
               </div>
-              <h2 className="text-2xl font-bold tracking-tight text-white">
+              <h2 className="text-2xl font-extrabold tracking-tight text-[#262b29]">
                 {mode === "login" && "Welcome back"}
                 {mode === "signup" && "Create your account"}
                 {mode === "otp" && "Verify your email"}
               </h2>
-              <p className="text-sm text-zinc-400 mt-1">
+              <p className="text-sm text-[#555b57] mt-1">
                 {mode === "login" &&
                   "Sign in to book rides or manage your partner fleet."}
                 {mode === "signup" &&
@@ -207,13 +207,13 @@ export default function AuthModal({
             </div>
 
             {error && (
-              <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+              <div className="mb-4 rounded-2xl border border-[#c4685e]/40 bg-[#eed8d5] px-4 py-3 text-sm font-medium text-[#8a3f37]">
                 {error}
               </div>
             )}
 
             {notice && (
-              <div className="mb-4 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
+              <div className="mb-4 flex items-center gap-2 rounded-2xl border border-[#7e978b]/40 bg-[#d7e2da] px-4 py-3 text-sm font-medium text-[#3b5748]">
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
                 <span>{notice}</span>
               </div>
@@ -224,7 +224,7 @@ export default function AuthModal({
                 <button
                   type="button"
                   onClick={() => signIn("google")}
-                  className="w-full flex items-center justify-center gap-3 rounded-2xl bg-[#f5efe6] text-[#171513] font-semibold py-3 px-4 hover:bg-[#ede3d4] transition cursor-pointer"
+                  className="w-full flex items-center justify-center gap-3 rounded-2xl clay-pill font-bold py-3 px-4 text-[#262b29] hover:scale-[1.01] transition cursor-pointer"
                 >
                   <svg className="h-5 w-5" viewBox="0 0 24 24">
                     <path
@@ -248,11 +248,11 @@ export default function AuthModal({
                 </button>
 
                 <div className="my-5 flex items-center gap-3">
-                  <div className="h-px flex-1 bg-zinc-800" />
-                  <span className="text-xs uppercase tracking-wider text-zinc-500">
+                  <div className="h-px flex-1 bg-[#c3c0b7]" />
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#666c68]">
                     or
                   </span>
-                  <div className="h-px flex-1 bg-zinc-800" />
+                  <div className="h-px flex-1 bg-[#c3c0b7]" />
                 </div>
               </>
             )}
@@ -260,41 +260,41 @@ export default function AuthModal({
             {mode === "login" && (
               <form onSubmit={handleLogin} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                  <label className="block text-xs font-bold text-[#4a514e] mb-1.5">
                     Email
                   </label>
                   <div className="relative">
-                    <Mail className="absolute left-3.5 top-3.5 h-4 w-4 text-zinc-500" />
+                    <Mail className="absolute left-3.5 top-3.5 h-4 w-4 text-[#666c68]" />
                     <input
                       type="email"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="w-full rounded-xl bg-zinc-900 border border-zinc-800 pl-10 pr-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white transition"
+                      className="w-full rounded-2xl clay-well clay-focus pl-10 pr-4 py-3 text-sm text-[#262b29] placeholder:text-[#7c827e] transition"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                  <label className="block text-xs font-bold text-[#4a514e] mb-1.5">
                     Password
                   </label>
                   <div className="relative">
-                    <Lock className="absolute left-3.5 top-3.5 h-4 w-4 text-zinc-500" />
+                    <Lock className="absolute left-3.5 top-3.5 h-4 w-4 text-[#666c68]" />
                     <input
                       type="password"
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full rounded-xl bg-zinc-900 border border-zinc-800 pl-10 pr-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white transition"
+                      className="w-full rounded-2xl clay-well clay-focus pl-10 pr-4 py-3 text-sm text-[#262b29] placeholder:text-[#7c827e] transition"
                     />
                   </div>
                 </div>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#d97757] text-[#171513] font-bold py-3.5 hover:bg-[#e48668] disabled:opacity-60 transition cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 rounded-2xl clay-sage font-bold py-3.5 disabled:opacity-60 transition cursor-pointer"
                 >
                   {loading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -311,43 +311,43 @@ export default function AuthModal({
             {mode === "signup" && (
               <form onSubmit={handleSignup} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                  <label className="block text-xs font-bold text-[#4a514e] mb-1.5">
                     Full Name
                   </label>
                   <div className="relative">
-                    <UserIcon className="absolute left-3.5 top-3.5 h-4 w-4 text-zinc-500" />
+                    <UserIcon className="absolute left-3.5 top-3.5 h-4 w-4 text-[#666c68]" />
                     <input
                       type="text"
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Aarav Sharma"
-                      className="w-full rounded-xl bg-zinc-900 border border-zinc-800 pl-10 pr-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white transition"
+                      className="w-full rounded-2xl clay-well clay-focus pl-10 pr-4 py-3 text-sm text-[#262b29] placeholder:text-[#7c827e] transition"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                  <label className="block text-xs font-bold text-[#4a514e] mb-1.5">
                     Email
                   </label>
                   <div className="relative">
-                    <Mail className="absolute left-3.5 top-3.5 h-4 w-4 text-zinc-500" />
+                    <Mail className="absolute left-3.5 top-3.5 h-4 w-4 text-[#666c68]" />
                     <input
                       type="email"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="w-full rounded-xl bg-zinc-900 border border-zinc-800 pl-10 pr-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white transition"
+                      className="w-full rounded-2xl clay-well clay-focus pl-10 pr-4 py-3 text-sm text-[#262b29] placeholder:text-[#7c827e] transition"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                  <label className="block text-xs font-bold text-[#4a514e] mb-1.5">
                     Password
                   </label>
                   <div className="relative">
-                    <Lock className="absolute left-3.5 top-3.5 h-4 w-4 text-zinc-500" />
+                    <Lock className="absolute left-3.5 top-3.5 h-4 w-4 text-[#666c68]" />
                     <input
                       type="password"
                       required
@@ -355,14 +355,14 @@ export default function AuthModal({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="At least 6 characters"
-                      className="w-full rounded-xl bg-zinc-900 border border-zinc-800 pl-10 pr-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white transition"
+                      className="w-full rounded-2xl clay-well clay-focus pl-10 pr-4 py-3 text-sm text-[#262b29] placeholder:text-[#7c827e] transition"
                     />
                   </div>
                 </div>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#d97757] text-[#171513] font-bold py-3.5 hover:bg-[#e48668] disabled:opacity-60 transition cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 rounded-2xl clay-sage font-bold py-3.5 disabled:opacity-60 transition cursor-pointer"
                 >
                   {loading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -392,7 +392,7 @@ export default function AuthModal({
                       onChange={(e) => handleOtpChange(index, e.target.value)}
                       onKeyDown={(e) => handleOtpKeyDown(index, e)}
                       onPaste={handleOtpPaste}
-                      className="h-12 w-11 sm:h-14 sm:w-12 rounded-xl bg-zinc-900 border border-zinc-700 text-center text-xl font-bold text-white focus:border-white focus:outline-none transition"
+                      className="h-12 w-11 sm:h-14 sm:w-12 rounded-2xl clay-well clay-focus text-center text-xl font-extrabold text-[#262b29] transition"
                     />
                   ))}
                 </div>
@@ -400,7 +400,7 @@ export default function AuthModal({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#d97757] text-[#171513] font-bold py-3.5 hover:bg-[#e48668] disabled:opacity-60 transition cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 rounded-2xl clay-sage font-bold py-3.5 disabled:opacity-60 transition cursor-pointer"
                 >
                   {loading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -412,14 +412,14 @@ export default function AuthModal({
                   )}
                 </button>
 
-                <div className="flex items-center justify-between text-xs text-zinc-400">
+                <div className="flex items-center justify-between text-xs text-[#555b57]">
                   <button
                     type="button"
                     onClick={() => {
                       resetMessages();
                       setMode("signup");
                     }}
-                    className="hover:text-white transition"
+                    className="hover:text-[#262b29] font-medium transition cursor-pointer"
                   >
                     Change email
                   </button>
@@ -427,7 +427,7 @@ export default function AuthModal({
                     type="button"
                     onClick={handleResendOtp}
                     disabled={loading}
-                    className="font-medium text-white hover:underline disabled:opacity-50"
+                    className="font-bold text-[#5c7c6d] hover:underline disabled:opacity-50 cursor-pointer"
                   >
                     Resend OTP
                   </button>
@@ -436,7 +436,7 @@ export default function AuthModal({
             )}
 
             {mode !== "otp" && (
-              <div className="mt-6 text-center text-sm text-zinc-400">
+              <div className="mt-6 text-center text-sm text-[#555b57]">
                 {mode === "login" ? (
                   <>
                     New to Movexa?{" "}
@@ -446,7 +446,7 @@ export default function AuthModal({
                         resetMessages();
                         setMode("signup");
                       }}
-                      className="font-semibold text-white hover:underline cursor-pointer"
+                      className="font-bold text-[#5c7c6d] hover:underline cursor-pointer"
                     >
                       Create an account
                     </button>
@@ -460,7 +460,7 @@ export default function AuthModal({
                         resetMessages();
                         setMode("login");
                       }}
-                      className="font-semibold text-white hover:underline cursor-pointer"
+                      className="font-bold text-[#5c7c6d] hover:underline cursor-pointer"
                     >
                       Sign in
                     </button>

@@ -66,7 +66,7 @@ export default function SearchMap({
     () =>
       L.divIcon({
         className: "",
-        html: `<div style="width:18px;height:18px;border-radius:9999px;background:#10b981;border:3px solid #ffffff;box-shadow:0 2px 10px rgba(0,0,0,0.5);"></div>`,
+        html: `<div style="width:18px;height:18px;border-radius:9999px;background:#7e978b;border:3px solid #f7f5f0;box-shadow:0 3px 10px rgba(38,43,41,0.35);"></div>`,
         iconSize: [18, 18],
         iconAnchor: [9, 9],
       }),
@@ -77,7 +77,7 @@ export default function SearchMap({
     () =>
       L.divIcon({
         className: "",
-        html: `<div style="width:18px;height:18px;border-radius:4px;background:#ffffff;border:3px solid #09090b;box-shadow:0 2px 10px rgba(0,0,0,0.5);"></div>`,
+        html: `<div style="width:18px;height:18px;border-radius:4px;background:#70848d;border:3px solid #f7f5f0;box-shadow:0 3px 10px rgba(38,43,41,0.35);"></div>`,
         iconSize: [18, 18],
         iconAnchor: [9, 9],
       }),
@@ -157,7 +157,7 @@ export default function SearchMap({
   };
 
   return (
-    <div className="relative w-full h-full min-h-[320px] rounded-3xl overflow-hidden border border-zinc-800">
+    <div className="relative w-full h-full min-h-[320px] rounded-3xl overflow-hidden clay-card">
       <MapContainer
         center={[pickupLat, pickupLon]}
         zoom={13}
@@ -166,14 +166,14 @@ export default function SearchMap({
       >
         <TileLayer
           attribution="&copy; CARTO"
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
         />
 
         <FitBounds points={routeCoords} />
 
         <Polyline
           positions={routeCoords}
-          pathOptions={{ color: "#d97757", weight: 4, opacity: 0.95 }}
+          pathOptions={{ color: "#5c7c6d", weight: 4.5, opacity: 0.95 }}
         />
 
         <Marker
@@ -206,7 +206,7 @@ export default function SearchMap({
       </MapContainer>
 
       {distanceKm > 0 && (
-        <div className="absolute bottom-4 left-4 z-[400] rounded-full bg-zinc-950/90 backdrop-blur-md border border-zinc-700 px-4 py-2 text-xs font-bold text-white shadow-xl">
+        <div className="absolute bottom-4 left-4 z-[400] rounded-full clay-sage px-4 py-2 text-xs font-bold shadow-xl">
           {distanceKm} km &bull; {durationMin} min ETA
         </div>
       )}

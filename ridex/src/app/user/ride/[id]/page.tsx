@@ -152,19 +152,19 @@ export default function UserLiveRidePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-zinc-950 text-white flex items-center justify-center">
+      <div className="min-h-screen bg-[#d2d0ca] text-[#262b29] flex items-center justify-center">
         <Nav />
-        <Loader2 className="h-8 w-8 animate-spin" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#5c7c6d]" />
       </div>
     );
   }
 
   if (!booking) {
     return (
-      <div className="min-h-screen bg-zinc-950 text-zinc-50">
+      <div className="min-h-screen bg-[#d2d0ca] text-[#262b29]">
         <Nav />
         <div className="mx-auto max-w-lg px-4 pt-36 text-center">
-          <h1 className="text-2xl font-bold text-white">Booking Not Found</h1>
+          <h1 className="text-2xl font-bold text-[#262b29]">Booking Not Found</h1>
         </div>
       </div>
     );
@@ -172,7 +172,7 @@ export default function UserLiveRidePage() {
 
   if (booking.bookingStatus === "completed") {
     return (
-      <div className="min-h-screen bg-zinc-950 text-zinc-50">
+      <div className="min-h-screen bg-[#d2d0ca] text-[#262b29]">
         <Nav />
         <div className="pt-20">
           <CompletedScreen
@@ -192,7 +192,7 @@ export default function UserLiveRidePage() {
   const dLon = driverCoords?.lon ?? pickupLon;
 
   return (
-    <div className="min-h-screen lg:h-screen bg-zinc-950 text-zinc-50 lg:overflow-hidden">
+    <div className="min-h-screen lg:h-screen bg-[#d2d0ca] text-[#262b29] lg:overflow-hidden">
       <Nav />
 
       <div className="pt-16 lg:h-full lg:grid lg:grid-cols-12">
@@ -213,24 +213,24 @@ export default function UserLiveRidePage() {
         </div>
 
         {/* Details & Chat Panel */}
-        <aside className="lg:col-span-4 lg:h-full lg:overflow-y-auto bg-zinc-900 border-t lg:border-t-0 lg:border-l border-zinc-800 p-5 sm:p-6 space-y-5">
+        <aside className="lg:col-span-4 lg:h-full lg:overflow-y-auto bg-[#eceae3] border-t lg:border-t-0 lg:border-l border-[#c3c0b7] p-5 sm:p-6 space-y-5">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <span className="inline-block rounded-full bg-zinc-950 border border-zinc-800 px-3 py-1 text-xs font-semibold uppercase text-emerald-400">
+              <span className="inline-block rounded-full clay-pale-sage px-3 py-1 text-xs font-bold uppercase">
                 {booking.bookingStatus === "confirmed"
                   ? "Driver Arriving"
                   : booking.bookingStatus === "started"
                     ? "On Trip"
                     : booking.bookingStatus.replace("_", " ")}
               </span>
-              <h1 className="text-xl font-extrabold text-white mt-2">
+              <h1 className="text-xl font-extrabold text-[#262b29] mt-2">
                 {booking.driver?.name || "Movexa Partner"}
               </h1>
               {booking.vehicle && (
-                <p className="text-xs text-zinc-400 flex items-center gap-1.5 mt-0.5">
-                  <Car className="h-3.5 w-3.5" />
+                <p className="text-xs text-[#555b57] flex items-center gap-1.5 mt-0.5">
+                  <Car className="h-3.5 w-3.5 text-[#5c7c6d]" />
                   {booking.vehicle.vehicleModel} &bull;{" "}
-                  <span className="font-mono uppercase text-zinc-200">
+                  <span className="font-mono uppercase font-semibold text-[#262b29]">
                     {booking.vehicle.number}
                   </span>
                 </p>
@@ -239,7 +239,7 @@ export default function UserLiveRidePage() {
 
             <a
               href={`tel:${booking.driverMobileNumber}`}
-              className="inline-flex items-center gap-1.5 rounded-2xl bg-white px-4 py-2.5 text-xs font-bold text-zinc-950 hover:bg-zinc-200 transition"
+              className="inline-flex items-center gap-1.5 rounded-2xl clay-sage px-4 py-2.5 text-xs font-bold transition"
             >
               <Phone className="h-4 w-4" />
               Call
@@ -247,41 +247,41 @@ export default function UserLiveRidePage() {
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-zinc-950 border border-zinc-800 p-3">
-              <p className="text-[11px] text-zinc-400 flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" />
+            <div className="rounded-2xl clay-well p-3">
+              <p className="text-[11px] font-semibold text-[#555b57] flex items-center gap-1">
+                <Clock className="h-3.5 w-3.5 text-[#5c7c6d]" />
                 Live ETA
               </p>
-              <p className="text-base font-bold text-white mt-0.5">
+              <p className="text-base font-extrabold text-[#262b29] mt-0.5">
                 {etaInfo.min > 0
                   ? `${etaInfo.min} min (${etaInfo.km} km)`
                   : "Tracking..."}
               </p>
             </div>
-            <div className="rounded-2xl bg-zinc-950 border border-zinc-800 p-3">
-              <p className="text-[11px] text-zinc-400 flex items-center gap-1">
-                <IndianRupee className="h-3.5 w-3.5" />
+            <div className="rounded-2xl clay-well p-3">
+              <p className="text-[11px] font-semibold text-[#555b57] flex items-center gap-1">
+                <IndianRupee className="h-3.5 w-3.5 text-[#5c7c6d]" />
                 Fare ({booking.paymentStatus.toUpperCase()})
               </p>
-              <p className="text-base font-bold text-white mt-0.5">
+              <p className="text-base font-extrabold text-[#262b29] mt-0.5">
                 ₹{booking.fare}
               </p>
             </div>
           </div>
 
-          <div className="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-2.5 text-xs">
+          <div className="rounded-2xl clay-well p-4 space-y-2.5 text-xs">
             <div className="flex items-start gap-2">
-              <MapPin className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+              <MapPin className="h-4 w-4 text-[#5c7c6d] shrink-0 mt-0.5" />
               <div>
-                <p className="text-zinc-500">Pickup</p>
-                <p className="text-zinc-200">{booking.pickupAddress}</p>
+                <p className="text-[#666c68]">Pickup</p>
+                <p className="text-[#262b29] font-medium">{booking.pickupAddress}</p>
               </div>
             </div>
             <div className="flex items-start gap-2">
-              <Navigation className="h-4 w-4 text-white shrink-0 mt-0.5" />
+              <Navigation className="h-4 w-4 text-[#687c85] shrink-0 mt-0.5" />
               <div>
-                <p className="text-zinc-500">Drop</p>
-                <p className="text-zinc-200">{booking.dropAddress}</p>
+                <p className="text-[#666c68]">Drop</p>
+                <p className="text-[#262b29] font-medium">{booking.dropAddress}</p>
               </div>
             </div>
           </div>

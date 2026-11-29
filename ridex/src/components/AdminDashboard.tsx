@@ -230,33 +230,33 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
     : [];
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-50 pb-16">
+    <div className="min-h-screen bg-[#d2d0ca] text-[#262b29] pb-16">
       <Nav />
 
       <main className="mx-auto max-w-6xl px-4 pt-28 space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-zinc-900 border border-zinc-800 px-3 py-1 text-xs font-semibold text-emerald-400 mb-2">
-              <ShieldCheck className="h-3.5 w-3.5" />
+            <div className="inline-flex items-center gap-2 rounded-full clay-pale-sage px-3.5 py-1 text-xs font-bold mb-2">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#5c7c6d]" />
               Movexa Admin Control Center
             </div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-white">
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#262b29]">
               Welcome, {adminName}
             </h1>
           </div>
 
           {overview && (
             <div className="flex items-center gap-3">
-              <div className="rounded-2xl bg-zinc-900 border border-zinc-800 px-4 py-2.5">
-                <p className="text-[11px] text-zinc-400">Total Partners</p>
-                <p className="text-xl font-bold text-white flex items-center gap-1.5">
-                  <Users className="h-4 w-4 text-zinc-400" />
+              <div className="rounded-2xl clay-card px-4 py-2.5">
+                <p className="text-[11px] font-semibold text-[#555b57]">Total Partners</p>
+                <p className="text-xl font-extrabold text-[#262b29] flex items-center gap-1.5">
+                  <Users className="h-4 w-4 text-[#5c7c6d]" />
                   {overview.totalPartners}
                 </p>
               </div>
-              <div className="rounded-2xl bg-zinc-900 border border-zinc-800 px-4 py-2.5">
-                <p className="text-[11px] text-zinc-400">Completed Rides</p>
-                <p className="text-xl font-bold text-white">
+              <div className="rounded-2xl clay-card px-4 py-2.5">
+                <p className="text-[11px] font-semibold text-[#555b57]">Completed Rides</p>
+                <p className="text-xl font-extrabold text-[#262b29]">
                   {overview.totalRides}
                 </p>
               </div>
@@ -265,25 +265,25 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
         </div>
 
         {error && (
-          <div className="rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+          <div className="rounded-2xl border border-[#c4685e]/40 bg-[#eed8d5] px-4 py-3 text-sm font-medium text-[#8a3f37]">
             {error}
           </div>
         )}
 
         {loading || !overview ? (
           <div className="flex items-center justify-center py-24">
-            <Loader2 className="h-8 w-8 animate-spin text-white" />
+            <Loader2 className="h-8 w-8 animate-spin text-[#5c7c6d]" />
           </div>
         ) : (
           <>
             {/* Charts Row */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="rounded-3xl bg-zinc-900 border border-zinc-800 p-6 flex flex-col justify-between">
+              <div className="rounded-3xl clay-card p-6 flex flex-col justify-between">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#666c68]">
                     Vendor Status
                   </p>
-                  <h3 className="text-xl font-bold text-white mt-0.5">
+                  <h3 className="text-xl font-extrabold text-[#262b29] mt-0.5">
                     Partner Approvals
                   </h3>
                 </div>
@@ -310,31 +310,31 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
                       </Pie>
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: "#09090b",
-                          border: "1px solid #27272a",
-                          borderRadius: "12px",
-                          color: "#ffffff",
+                          backgroundColor: "#eceae3",
+                          border: "1px solid #c3c0b7",
+                          borderRadius: "14px",
+                          color: "#262b29",
                         }}
                       />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                  <div className="rounded-xl bg-zinc-950 p-2 border border-zinc-800">
-                    <span className="text-emerald-400 font-bold block text-base">
+                <div className="grid grid-cols-3 gap-2 text-center text-xs font-semibold">
+                  <div className="rounded-xl clay-well p-2">
+                    <span className="text-[#5c7c6d] font-extrabold block text-base">
                       {overview.statusCounts.approved}
                     </span>
                     Approved
                   </div>
-                  <div className="rounded-xl bg-zinc-950 p-2 border border-zinc-800">
-                    <span className="text-amber-400 font-bold block text-base">
+                  <div className="rounded-xl clay-well p-2">
+                    <span className="text-[#687c85] font-extrabold block text-base">
                       {overview.statusCounts.pending}
                     </span>
                     Pending
                   </div>
-                  <div className="rounded-xl bg-zinc-950 p-2 border border-zinc-800">
-                    <span className="text-red-400 font-bold block text-base">
+                  <div className="rounded-xl clay-well p-2">
+                    <span className="text-[#9d534b] font-extrabold block text-base">
                       {overview.statusCounts.rejected}
                     </span>
                     Rejected
@@ -352,13 +352,13 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
 
             {/* Active Video KYC Modal/Panel */}
             {activeKyc && (
-              <section className="rounded-3xl bg-zinc-900 border border-emerald-500/40 p-6 space-y-4">
+              <section className="rounded-3xl clay-card border-2 border-[#7e978b] p-6 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#5c7c6d]">
                       Live 1-on-1 Video KYC
                     </p>
-                    <h3 className="text-xl font-bold text-white">
+                    <h3 className="text-xl font-extrabold text-[#262b29]">
                       Inspecting: {activeKyc.partnerName}
                     </h3>
                   </div>
@@ -374,14 +374,14 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
                           [`kyc-${activeKyc.partnerId}`]: e.target.value,
                         }))
                       }
-                      className="rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-white"
+                      className="rounded-xl clay-well clay-focus px-3 py-2 text-xs text-[#262b29]"
                     />
                     <button
                       onClick={() =>
                         handleKycDecision(activeKyc.partnerId, "approve")
                       }
                       disabled={busyId === activeKyc.partnerId}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-emerald-400 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl clay-sage px-4 py-2 text-xs font-bold cursor-pointer"
                     >
                       <CheckCircle2 className="h-4 w-4" />
                       Approve KYC
@@ -391,7 +391,7 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
                         handleKycDecision(activeKyc.partnerId, "reject")
                       }
                       disabled={busyId === activeKyc.partnerId}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-red-500/15 border border-red-500/40 px-4 py-2 text-xs font-bold text-red-300 hover:bg-red-500/25 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#eed8d5] border border-[#d6b6b0] px-4 py-2 text-xs font-bold text-[#8a3f37] cursor-pointer"
                     >
                       <XCircle className="h-4 w-4" />
                       Reject KYC
@@ -408,16 +408,16 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
             )}
 
             {/* 1. Pending Vendor Document Reviews */}
-            <section className="rounded-3xl bg-zinc-900 border border-zinc-800 p-6 space-y-4">
+            <section className="rounded-3xl clay-card p-6 space-y-4">
               <div className="flex items-center gap-2.5">
-                <FileText className="h-5 w-5 text-white" />
-                <h2 className="text-lg font-bold text-white">
+                <FileText className="h-5 w-5 text-[#5c7c6d]" />
+                <h2 className="text-lg font-extrabold text-[#262b29]">
                   Pending Document Reviews ({overview.pendingDocReviews.length})
                 </h2>
               </div>
 
               {overview.pendingDocReviews.length === 0 ? (
-                <p className="text-sm text-zinc-500 py-4">
+                <p className="text-sm text-[#666c68] py-4">
                   No pending partner documents to review.
                 </p>
               ) : (
@@ -425,27 +425,27 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
                   {overview.pendingDocReviews.map((item) => (
                     <div
                       key={item.user._id}
-                      className="rounded-2xl bg-zinc-950 border border-zinc-800 p-5 space-y-4"
+                      className="rounded-2xl clay-well p-5 space-y-4"
                     >
                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                         <div>
-                          <h3 className="font-bold text-white text-base">
+                          <h3 className="font-bold text-[#262b29] text-base">
                             {item.user.name}{" "}
-                            <span className="text-xs font-normal text-zinc-400">
+                            <span className="text-xs font-normal text-[#555b57]">
                               ({item.user.email} &bull; {item.user.mobileNumber || "No phone"})
                             </span>
                           </h3>
                           {item.vehicle && (
-                            <p className="text-xs text-zinc-400 mt-1">
+                            <p className="text-xs text-[#555b57] mt-1">
                               Vehicle:{" "}
-                              <span className="text-zinc-200 font-medium uppercase">
+                              <span className="text-[#262b29] font-semibold uppercase">
                                 {item.vehicle.type} &bull; {item.vehicle.vehicleModel} &bull;{" "}
                                 {item.vehicle.number}
                               </span>
                             </p>
                           )}
                           {item.bank && (
-                            <p className="text-xs text-zinc-400 mt-0.5">
+                            <p className="text-xs text-[#555b57] mt-0.5">
                               Bank: {item.bank.accountHolder} &bull;{" "}
                               {item.bank.accountNumber} ({item.bank.ifsc})
                             </p>
@@ -458,7 +458,7 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
                               href={item.docs.aadharUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1 rounded-xl bg-zinc-900 border border-zinc-700 px-3 py-1.5 text-xs text-zinc-200 hover:bg-white hover:text-zinc-950 transition"
+                              className="inline-flex items-center gap-1 rounded-xl clay-pill px-3 py-1.5 text-xs font-semibold text-[#262b29]"
                             >
                               Aadhaar <ExternalLink className="h-3 w-3" />
                             </a>
@@ -468,7 +468,7 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
                               href={item.docs.licenseUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1 rounded-xl bg-zinc-900 border border-zinc-700 px-3 py-1.5 text-xs text-zinc-200 hover:bg-white hover:text-zinc-950 transition"
+                              className="inline-flex items-center gap-1 rounded-xl clay-pill px-3 py-1.5 text-xs font-semibold text-[#262b29]"
                             >
                               License <ExternalLink className="h-3 w-3" />
                             </a>
@@ -478,7 +478,7 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
                               href={item.docs.rcUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1 rounded-xl bg-zinc-900 border border-zinc-700 px-3 py-1.5 text-xs text-zinc-200 hover:bg-white hover:text-zinc-950 transition"
+                              className="inline-flex items-center gap-1 rounded-xl clay-pill px-3 py-1.5 text-xs font-semibold text-[#262b29]"
                             >
                               RC Book <ExternalLink className="h-3 w-3" />
                             </a>
@@ -486,7 +486,7 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
                         </div>
                       </div>
 
-                      <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-zinc-900">
+                      <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-[#c3c0b7]">
                         <input
                           type="text"
                           placeholder="Rejection reason (required if rejecting)"
@@ -497,19 +497,19 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
                               [item.user._id]: e.target.value,
                             }))
                           }
-                          className="flex-1 rounded-xl bg-zinc-900 border border-zinc-800 px-3.5 py-2 text-xs text-white placeholder:text-zinc-500"
+                          className="flex-1 rounded-xl clay-card clay-focus px-3.5 py-2 text-xs text-[#262b29] placeholder:text-[#666c68]"
                         />
                         <button
                           onClick={() => handleReviewDocs(item.user._id, "reject")}
                           disabled={busyId === item.user._id}
-                          className="rounded-xl bg-red-500/15 border border-red-500/30 px-4 py-2 text-xs font-semibold text-red-300 hover:bg-red-500/25 cursor-pointer"
+                          className="rounded-xl bg-[#eed8d5] border border-[#d6b6b0] px-4 py-2 text-xs font-bold text-[#8a3f37] cursor-pointer"
                         >
                           Reject Docs
                         </button>
                         <button
                           onClick={() => handleReviewDocs(item.user._id, "approve")}
                           disabled={busyId === item.user._id}
-                          className="rounded-xl bg-white px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-zinc-200 cursor-pointer"
+                          className="rounded-xl clay-sage px-4 py-2 text-xs font-bold cursor-pointer"
                         >
                           Approve Docs
                         </button>
@@ -521,16 +521,16 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
             </section>
 
             {/* 2. Pending Video KYC Queue */}
-            <section className="rounded-3xl bg-zinc-900 border border-zinc-800 p-6 space-y-4">
+            <section className="rounded-3xl clay-card p-6 space-y-4">
               <div className="flex items-center gap-2.5">
-                <Video className="h-5 w-5 text-white" />
-                <h2 className="text-lg font-bold text-white">
+                <Video className="h-5 w-5 text-[#687c85]" />
+                <h2 className="text-lg font-extrabold text-[#262b29]">
                   Pending Video KYC Queue ({overview.pendingKycQueue.length})
                 </h2>
               </div>
 
               {overview.pendingKycQueue.length === 0 ? (
-                <p className="text-sm text-zinc-500 py-4">
+                <p className="text-sm text-[#666c68] py-4">
                   No partners waiting for Video KYC.
                 </p>
               ) : (
@@ -538,14 +538,14 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
                   {overview.pendingKycQueue.map((item) => (
                     <div
                       key={item.user._id}
-                      className="rounded-2xl bg-zinc-950 border border-zinc-800 p-5 flex items-center justify-between gap-4"
+                      className="rounded-2xl clay-well p-5 flex items-center justify-between gap-4"
                     >
                       <div>
-                        <h3 className="font-bold text-white">{item.user.name}</h3>
-                        <p className="text-xs text-zinc-400">
+                        <h3 className="font-bold text-[#262b29]">{item.user.name}</h3>
+                        <p className="text-xs text-[#555b57]">
                           {item.user.email} &bull; {item.user.mobileNumber}
                         </p>
-                        <p className="text-[11px] text-amber-400 mt-1">
+                        <p className="text-[11px] font-semibold text-[#687c85] mt-1">
                           {item.user.kycActive
                             ? "Call active — join room"
                             : "Ready for Video KYC"}
@@ -556,7 +556,7 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
                           handleStartKyc(item.user._id, item.user.name)
                         }
                         disabled={busyId === item.user._id}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-zinc-950 hover:bg-zinc-200 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-xl clay-slate px-4 py-2.5 text-xs font-bold cursor-pointer"
                       >
                         <Video className="h-4 w-4" />
                         Start KYC
@@ -568,17 +568,17 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
             </section>
 
             {/* 3. Pending Pricing & Vehicle Image Reviews */}
-            <section className="rounded-3xl bg-zinc-900 border border-zinc-800 p-6 space-y-4">
+            <section className="rounded-3xl clay-card p-6 space-y-4">
               <div className="flex items-center gap-2.5">
-                <Car className="h-5 w-5 text-white" />
-                <h2 className="text-lg font-bold text-white">
+                <Car className="h-5 w-5 text-[#5c7c6d]" />
+                <h2 className="text-lg font-extrabold text-[#262b29]">
                   Pending Vehicle & Pricing Reviews (
                   {overview.pendingVehicleReviews.length})
                 </h2>
               </div>
 
               {overview.pendingVehicleReviews.length === 0 ? (
-                <p className="text-sm text-zinc-500 py-4">
+                <p className="text-sm text-[#666c68] py-4">
                   No pending vehicle pricing submissions.
                 </p>
               ) : (
@@ -588,39 +588,39 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
                     return (
                       <div
                         key={item.vehicle._id}
-                        className="rounded-2xl bg-zinc-950 border border-zinc-800 p-5 space-y-4"
+                        className="rounded-2xl clay-well p-5 space-y-4"
                       >
                         <div className="flex flex-col sm:flex-row gap-4">
                           {item.vehicle.imageUrl && (
                             <img
                               src={item.vehicle.imageUrl}
                               alt={item.vehicle.vehicleModel}
-                              className="h-28 w-44 rounded-xl object-cover border border-zinc-800"
+                              className="h-28 w-44 rounded-xl object-cover border border-[#c3c0b7]"
                             />
                           )}
                           <div className="flex-1">
-                            <h3 className="font-bold text-white">
+                            <h3 className="font-bold text-[#262b29]">
                               {item.user.name} — {item.vehicle.vehicleModel} (
                               {item.vehicle.number})
                             </h3>
-                            <p className="text-xs text-zinc-400 uppercase mt-0.5">
+                            <p className="text-xs text-[#555b57] uppercase mt-0.5">
                               Type: {item.vehicle.type}
                             </p>
                             <div className="mt-3 flex flex-wrap gap-3 text-xs">
-                              <span className="rounded-lg bg-zinc-900 border border-zinc-800 px-3 py-1.5">
+                              <span className="rounded-lg clay-pill px-3 py-1.5">
                                 Base Fare: <strong>₹{item.vehicle.baseFare}</strong>
                               </span>
-                              <span className="rounded-lg bg-zinc-900 border border-zinc-800 px-3 py-1.5">
+                              <span className="rounded-lg clay-pill px-3 py-1.5">
                                 Per Km: <strong>₹{item.vehicle.pricePerKm}</strong>
                               </span>
-                              <span className="rounded-lg bg-zinc-900 border border-zinc-800 px-3 py-1.5">
+                              <span className="rounded-lg clay-pill px-3 py-1.5">
                                 Waiting: <strong>₹{item.vehicle.waitingCharge}/min</strong>
                               </span>
                             </div>
                           </div>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-zinc-900">
+                        <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-[#c3c0b7]">
                           <input
                             type="text"
                             placeholder="Rejection reason (required if rejecting)"
@@ -631,7 +631,7 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
                                 [`veh-${item.user._id}`]: e.target.value,
                               }))
                             }
-                            className="flex-1 rounded-xl bg-zinc-900 border border-zinc-800 px-3.5 py-2 text-xs text-white placeholder:text-zinc-500"
+                            className="flex-1 rounded-xl clay-card clay-focus px-3.5 py-2 text-xs text-[#262b29] placeholder:text-[#666c68]"
                           />
                           <button
                             onClick={() =>
@@ -642,7 +642,7 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
                               )
                             }
                             disabled={busyId === item.vehicle._id}
-                            className="rounded-xl bg-red-500/15 border border-red-500/30 px-4 py-2 text-xs font-semibold text-red-300 hover:bg-red-500/25 cursor-pointer"
+                            className="rounded-xl bg-[#eed8d5] border border-[#d6b6b0] px-4 py-2 text-xs font-bold text-[#8a3f37] cursor-pointer"
                           >
                             Reject
                           </button>
@@ -655,7 +655,7 @@ export default function AdminDashboard({ adminId, adminName }: { adminId: string
                               )
                             }
                             disabled={busyId === item.vehicle._id}
-                            className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-emerald-400 cursor-pointer"
+                            className="rounded-xl clay-sage px-4 py-2 text-xs font-bold cursor-pointer"
                           >
                             Approve & Go Live
                           </button>

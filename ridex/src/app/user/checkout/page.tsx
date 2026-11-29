@@ -252,51 +252,51 @@ function CheckoutContent() {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-50 pb-16">
+    <div className="min-h-screen bg-[#d2d0ca] text-[#262b29] pb-16">
       <Nav />
 
       <main className="mx-auto max-w-5xl px-4 pt-28">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left Card: Ride & Fare Summary */}
-          <div className="lg:col-span-5 rounded-3xl bg-zinc-900 border border-zinc-800 p-6 space-y-5 h-fit">
+          <div className="lg:col-span-5 rounded-3xl clay-card p-6 space-y-5 h-fit">
             <div className="flex items-center gap-4">
               {vehicleImage ? (
                 <img
                   src={vehicleImage}
                   alt={vehicleModel}
-                  className="h-16 w-24 rounded-2xl object-cover border border-zinc-800"
+                  className="h-16 w-24 rounded-2xl object-cover border border-[#c3c0b7]"
                 />
               ) : (
-                <div className="flex h-16 w-20 items-center justify-center rounded-2xl bg-zinc-950 border border-zinc-800">
-                  <Car className="h-7 w-7 text-zinc-500" />
+                <div className="flex h-16 w-20 items-center justify-center rounded-2xl clay-well">
+                  <Car className="h-7 w-7 text-[#666c68]" />
                 </div>
               )}
               <div>
-                <h2 className="text-lg font-bold text-white">{vehicleModel}</h2>
-                <p className="text-xs font-mono text-zinc-400 uppercase">
+                <h2 className="text-lg font-extrabold text-[#262b29]">{vehicleModel}</h2>
+                <p className="text-xs font-mono text-[#555b57] uppercase">
                   {vehicleNumber} &bull; {driverName}
                 </p>
               </div>
             </div>
 
-            <div className="rounded-2xl bg-zinc-950 border border-zinc-800 p-4 space-y-3 text-xs">
+            <div className="rounded-2xl clay-well p-4 space-y-3 text-xs">
               <div className="flex items-start gap-2.5">
-                <MapPin className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+                <MapPin className="h-4 w-4 text-[#5c7c6d] shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-zinc-500">Pickup</p>
-                  <p className="text-zinc-200 font-medium">{pickupAddress}</p>
+                  <p className="text-[#666c68]">Pickup</p>
+                  <p className="text-[#262b29] font-semibold">{pickupAddress}</p>
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
-                <Navigation className="h-4 w-4 text-white shrink-0 mt-0.5" />
+                <Navigation className="h-4 w-4 text-[#687c85] shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-zinc-500">Drop</p>
-                  <p className="text-zinc-200 font-medium">{dropAddress}</p>
+                  <p className="text-[#666c68]">Drop</p>
+                  <p className="text-[#262b29] font-semibold">{dropAddress}</p>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-2xl bg-white text-zinc-950 p-4 flex items-center justify-between">
+            <div className="rounded-2xl clay-sage p-4 flex items-center justify-between">
               <span className="text-sm font-bold">Total Estimated Fare</span>
               <span className="text-2xl font-extrabold flex items-center">
                 <IndianRupee className="h-5 w-5" />
@@ -306,9 +306,9 @@ function CheckoutContent() {
           </div>
 
           {/* Right Card: Booking State Machine */}
-          <div className="lg:col-span-7 rounded-3xl bg-zinc-900 border border-zinc-800 p-6 sm:p-8 flex flex-col justify-center min-h-[380px]">
+          <div className="lg:col-span-7 rounded-3xl clay-card p-6 sm:p-8 flex flex-col justify-center min-h-[380px]">
             {error && (
-              <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+              <div className="mb-4 rounded-2xl border border-[#c4685e]/40 bg-[#eed8d5] px-4 py-3 text-sm font-medium text-[#8a3f37]">
                 {error}
               </div>
             )}
@@ -323,25 +323,25 @@ function CheckoutContent() {
                   className="space-y-6"
                 >
                   <div>
-                    <h1 className="text-2xl font-extrabold text-white">
+                    <h1 className="text-2xl font-extrabold text-[#262b29]">
                       Confirm Your Ride Request
                     </h1>
-                    <p className="text-sm text-zinc-400 mt-1">
+                    <p className="text-sm text-[#555b57] mt-1">
                       You pay only after the driver accepts your request.
                     </p>
                   </div>
 
-                  <div className="space-y-3 rounded-2xl bg-zinc-950 border border-zinc-800 p-5 text-xs text-zinc-300">
+                  <div className="space-y-3 rounded-2xl clay-well p-5 text-xs font-medium text-[#3d4340]">
                     <div className="flex items-center gap-2.5">
-                      <ShieldCheck className="h-4 w-4 text-emerald-400" />
+                      <ShieldCheck className="h-4 w-4 text-[#5c7c6d]" />
                       <span>Video-KYC verified driver & insured vehicle</span>
                     </div>
                     <div className="flex items-center gap-2.5">
-                      <ShieldCheck className="h-4 w-4 text-emerald-400" />
+                      <ShieldCheck className="h-4 w-4 text-[#5c7c6d]" />
                       <span>4-digit Pickup & Drop OTP trip security</span>
                     </div>
                     <div className="flex items-center gap-2.5">
-                      <ShieldCheck className="h-4 w-4 text-emerald-400" />
+                      <ShieldCheck className="h-4 w-4 text-[#5c7c6d]" />
                       <span>Pay via Cash or Razorpay Online</span>
                     </div>
                   </div>
@@ -349,7 +349,7 @@ function CheckoutContent() {
                   <button
                     onClick={handleRequestRide}
                     disabled={busy}
-                    className="w-full flex items-center justify-center gap-2 rounded-2xl bg-white py-4 text-sm font-bold text-zinc-950 hover:bg-zinc-200 disabled:opacity-60 transition cursor-pointer"
+                    className="w-full flex items-center justify-center gap-2 rounded-2xl clay-sage py-4 text-sm font-bold disabled:opacity-60 transition cursor-pointer"
                   >
                     {busy ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -372,23 +372,23 @@ function CheckoutContent() {
                   className="text-center space-y-6 py-6"
                 >
                   <div className="relative mx-auto h-20 w-20 flex items-center justify-center">
-                    <span className="absolute inset-0 rounded-full bg-white/20 animate-ping" />
-                    <div className="relative h-14 w-14 rounded-full bg-white text-zinc-950 flex items-center justify-center">
+                    <span className="absolute inset-0 rounded-full bg-[#7e978b]/30 animate-ping" />
+                    <div className="relative h-14 w-14 rounded-full clay-sage flex items-center justify-center">
                       <Loader2 className="h-7 w-7 animate-spin" />
                     </div>
                   </div>
                   <div>
-                    <h2 className="text-2xl font-extrabold text-white">
+                    <h2 className="text-2xl font-extrabold text-[#262b29]">
                       Finding Your Driver
                     </h2>
-                    <p className="text-sm text-zinc-400 mt-1">
+                    <p className="text-sm text-[#555b57] mt-1">
                       Waiting for {driverName} to accept your ride request...
                     </p>
                   </div>
                   <button
                     onClick={handleCancelRequest}
                     disabled={busy}
-                    className="inline-flex items-center gap-2 rounded-2xl bg-zinc-950 border border-zinc-800 px-6 py-3 text-sm font-semibold text-red-400 hover:bg-red-500/10 transition cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-2xl bg-[#eed8d5] border border-[#d6b6b0] px-6 py-3 text-sm font-bold text-[#8a3f37] transition cursor-pointer"
                   >
                     <XCircle className="h-4 w-4" />
                     Cancel Request
@@ -404,13 +404,13 @@ function CheckoutContent() {
                   exit={{ opacity: 0, scale: 0.94 }}
                   className="text-center space-y-4 py-8"
                 >
-                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400">
+                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full clay-sage">
                     <CheckCircle2 className="h-8 w-8" />
                   </div>
-                  <h2 className="text-2xl font-extrabold text-white">
+                  <h2 className="text-2xl font-extrabold text-[#262b29]">
                     Driver Accepted!
                   </h2>
-                  <p className="text-sm text-zinc-400">
+                  <p className="text-sm text-[#555b57]">
                     Preparing your payment options...
                   </p>
                 </motion.div>
@@ -425,10 +425,10 @@ function CheckoutContent() {
                   className="space-y-5"
                 >
                   <div>
-                    <h2 className="text-2xl font-extrabold text-white">
+                    <h2 className="text-2xl font-extrabold text-[#262b29]">
                       Choose Payment Method
                     </h2>
-                    <p className="text-sm text-zinc-400 mt-1">
+                    <p className="text-sm text-[#555b57] mt-1">
                       Complete confirmation within 5 minutes to lock your driver.
                     </p>
                   </div>
@@ -437,18 +437,18 @@ function CheckoutContent() {
                     <button
                       onClick={handleCashConfirm}
                       disabled={busy}
-                      className="rounded-2xl bg-zinc-950 border border-zinc-700 hover:border-white p-5 text-left space-y-3 transition cursor-pointer"
+                      className="rounded-2xl clay-pale-sage p-5 text-left space-y-3 transition hover:-translate-y-0.5 cursor-pointer"
                     >
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-900 text-white">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/55 text-[#262b29]">
                         <Banknote className="h-5 w-5" />
                       </div>
                       <div>
-                        <p className="font-bold text-white">Cash on Drop</p>
-                        <p className="text-xs text-zinc-400 mt-0.5">
+                        <p className="font-extrabold text-[#262b29]">Cash on Drop</p>
+                        <p className="text-xs text-[#4a514e] mt-0.5">
                           Pay ₹{fare} directly to driver after ride
                         </p>
                       </div>
-                      <span className="inline-block text-xs font-bold text-emerald-400">
+                      <span className="inline-block text-xs font-extrabold text-[#3b5748]">
                         Confirm Cash Ride &rarr;
                       </span>
                     </button>
@@ -456,14 +456,14 @@ function CheckoutContent() {
                     <button
                       onClick={handleOnlinePayment}
                       disabled={busy}
-                      className="rounded-2xl bg-white text-zinc-950 hover:bg-zinc-200 p-5 text-left space-y-3 transition cursor-pointer"
+                      className="rounded-2xl clay-slate p-5 text-left space-y-3 transition hover:-translate-y-0.5 cursor-pointer"
                     >
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-950 text-white">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-[#f7f5f0]">
                         <CreditCard className="h-5 w-5" />
                       </div>
                       <div>
-                        <p className="font-bold">Pay Online (Razorpay)</p>
-                        <p className="text-xs text-zinc-600 mt-0.5">
+                        <p className="font-extrabold">Pay Online (Razorpay)</p>
+                        <p className="text-xs text-[#e6e4de] mt-0.5">
                           UPI, Cards, Netbanking & Wallets
                         </p>
                       </div>
@@ -482,20 +482,20 @@ function CheckoutContent() {
                   animate={{ opacity: 1, scale: 1 }}
                   className="text-center space-y-5 py-6"
                 >
-                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-zinc-950">
+                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full clay-sage">
                     <CheckCircle2 className="h-9 w-9" />
                   </div>
                   <div>
-                    <h2 className="text-2xl font-extrabold text-white">
+                    <h2 className="text-2xl font-extrabold text-[#262b29]">
                       Booking Confirmed!
                     </h2>
-                    <p className="text-sm text-zinc-400 mt-1">
+                    <p className="text-sm text-[#555b57] mt-1">
                       {driverName} is on the way to your pickup location.
                     </p>
                   </div>
                   <button
                     onClick={() => router.push(`/user/ride/${bookingId}`)}
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-8 py-4 text-sm font-bold text-zinc-950 hover:bg-zinc-200 transition cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl clay-sage px-8 py-4 text-sm font-bold transition cursor-pointer"
                   >
                     Track Your Ride
                     <ArrowRight className="h-4 w-4" />
@@ -514,8 +514,8 @@ export default function CheckoutPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-zinc-950 flex items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-white" />
+        <div className="min-h-screen bg-[#d2d0ca] flex items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-[#5c7c6d]" />
         </div>
       }
     >

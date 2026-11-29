@@ -101,13 +101,13 @@ export default function Nav({ onOpenAuth }: NavProps) {
   return (
     <>
       <header className="fixed top-4 left-0 right-0 z-40 px-4">
-        <nav className="mx-auto max-w-6xl rounded-full bg-zinc-950/85 backdrop-blur-xl border border-zinc-800/90 px-4 sm:px-6 py-3 flex items-center justify-between shadow-2xl">
+        <nav className="mx-auto max-w-6xl rounded-full clay-card px-4 sm:px-6 py-2.5 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#d97757] text-[#171513] transition-transform group-hover:scale-105 shadow-md shadow-[#d97757]/20">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full clay-sage transition-transform group-hover:scale-105">
               <Car className="h-5 w-5" />
             </div>
-            <span className="text-lg font-extrabold tracking-tight text-[#f6f1e8]">
-              Move<span className="text-[#d97757]">xa</span>
+            <span className="text-lg font-extrabold tracking-tight text-[#262b29]">
+              Move<span className="text-[#5c7c6d]">xa</span>
             </span>
           </Link>
 
@@ -121,16 +121,16 @@ export default function Nav({ onOpenAuth }: NavProps) {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`relative flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition ${
+                    className={`relative flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
                       active
-                        ? "bg-white text-zinc-950"
-                        : "text-zinc-300 hover:bg-zinc-900 hover:text-white"
+                        ? "clay-sage"
+                        : "text-[#4a514e] hover:bg-[#e1dfd7] hover:text-[#262b29]"
                     }`}
                   >
                     <Icon className="h-4 w-4" />
                     <span>{item.label}</span>
                     {typeof item.badge === "number" && item.badge > 0 && (
-                      <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-500 px-1.5 text-[11px] font-bold text-zinc-950">
+                      <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full clay-lavender px-1.5 text-[11px] font-bold">
                         {item.badge}
                       </span>
                     )}
@@ -141,9 +141,9 @@ export default function Nav({ onOpenAuth }: NavProps) {
             {user?.role === "admin" && (
               <Link
                 href="/"
-                className="flex items-center gap-2 rounded-full bg-zinc-900 border border-zinc-800 px-4 py-2 text-sm font-medium text-white"
+                className="flex items-center gap-2 rounded-full clay-slate px-4 py-2 text-sm font-semibold"
               >
-                <ShieldCheck className="h-4 w-4 text-emerald-400" />
+                <ShieldCheck className="h-4 w-4" />
                 Admin Console
               </Link>
             )}
@@ -152,20 +152,20 @@ export default function Nav({ onOpenAuth }: NavProps) {
               <>
                 <Link
                   href="/user/book"
-                  className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+                  className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
                     pathname === "/user/book"
-                      ? "bg-white text-zinc-950"
-                      : "text-zinc-300 hover:bg-zinc-900 hover:text-white"
+                      ? "clay-sage"
+                      : "text-[#4a514e] hover:bg-[#e1dfd7] hover:text-[#262b29]"
                   }`}
                 >
                   Book Ride
                 </Link>
                 <Link
                   href="/user/bookings"
-                  className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+                  className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
                     pathname === "/user/bookings"
-                      ? "bg-white text-zinc-950"
-                      : "text-zinc-300 hover:bg-zinc-900 hover:text-white"
+                      ? "clay-sage"
+                      : "text-[#4a514e] hover:bg-[#e1dfd7] hover:text-[#262b29]"
                   }`}
                 >
                   My Bookings
@@ -179,7 +179,7 @@ export default function Nav({ onOpenAuth }: NavProps) {
             {!user ? (
               <button
                 onClick={triggerLogin}
-                className="rounded-full bg-[#d97757] px-5 py-2 text-sm font-semibold text-[#171513] hover:bg-[#e48668] transition cursor-pointer shadow-md shadow-[#d97757]/20"
+                className="rounded-full clay-sage px-5 py-2 text-sm font-bold transition cursor-pointer"
               >
                 Login
               </button>
@@ -189,13 +189,13 @@ export default function Nav({ onOpenAuth }: NavProps) {
                 <div className="relative hidden md:block">
                   <button
                     onClick={() => setDropdownOpen((o) => !o)}
-                    className="flex items-center gap-2 rounded-full bg-zinc-900 border border-zinc-800 pl-2 pr-3.5 py-1.5 text-sm font-medium text-white hover:border-zinc-700 transition cursor-pointer"
+                    className="flex items-center gap-2 rounded-full clay-pill pl-2 pr-3.5 py-1.5 text-sm font-semibold text-[#262b29] transition cursor-pointer"
                   >
-                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-zinc-950 text-xs font-bold uppercase">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-full clay-slate text-xs font-bold uppercase">
                       {user.name?.[0] || "U"}
                     </div>
                     <span className="max-w-[120px] truncate">{user.name}</span>
-                    <ChevronDown className="h-4 w-4 text-zinc-400" />
+                    <ChevronDown className="h-4 w-4 text-[#555b57]" />
                   </button>
 
                   <AnimatePresence>
@@ -204,16 +204,16 @@ export default function Nav({ onOpenAuth }: NavProps) {
                         initial={{ opacity: 0, y: 8, scale: 0.96 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                        className="absolute right-0 mt-2 w-60 rounded-2xl bg-zinc-950 border border-zinc-800 p-2 shadow-2xl"
+                        className="absolute right-0 mt-2 w-60 rounded-3xl clay-card p-2.5"
                       >
-                        <div className="px-3 py-2 border-b border-zinc-800/80 mb-1">
-                          <p className="text-sm font-semibold text-white truncate">
+                        <div className="px-3 py-2 border-b border-[#c3c0b7] mb-1.5">
+                          <p className="text-sm font-bold text-[#262b29] truncate">
                             {user.name}
                           </p>
-                          <p className="text-xs text-zinc-400 truncate">
+                          <p className="text-xs text-[#555b57] truncate">
                             {user.email}
                           </p>
-                          <span className="mt-1.5 inline-block rounded-full bg-zinc-900 border border-zinc-800 px-2 py-0.5 text-[10px] uppercase tracking-wider text-zinc-300">
+                          <span className="mt-1.5 inline-block rounded-full clay-pale-sage px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
                             {user.role}
                           </span>
                         </div>
@@ -223,17 +223,17 @@ export default function Nav({ onOpenAuth }: NavProps) {
                             <Link
                               href="/user/bookings"
                               onClick={() => setDropdownOpen(false)}
-                              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white transition"
+                              className="flex items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-medium text-[#2f3532] hover:bg-[#e1dfd7] transition"
                             >
-                              <ClipboardList className="h-4 w-4" />
+                              <ClipboardList className="h-4 w-4 text-[#5c7c6d]" />
                               Bookings
                             </Link>
                             <Link
                               href="/partner/onboarding/vehicle"
                               onClick={() => setDropdownOpen(false)}
-                              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white transition"
+                              className="flex items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-medium text-[#2f3532] hover:bg-[#e1dfd7] transition"
                             >
-                              <Briefcase className="h-4 w-4" />
+                              <Briefcase className="h-4 w-4 text-[#687c85]" />
                               Become a Partner
                             </Link>
                           </>
@@ -241,7 +241,7 @@ export default function Nav({ onOpenAuth }: NavProps) {
 
                         <button
                           onClick={handleLogout}
-                          className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-red-400 hover:bg-red-500/10 transition cursor-pointer"
+                          className="w-full flex items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-semibold text-[#b35a50] hover:bg-[#e6d5d2] transition cursor-pointer"
                         >
                           <LogOut className="h-4 w-4" />
                           Logout
@@ -255,11 +255,11 @@ export default function Nav({ onOpenAuth }: NavProps) {
                 <button
                   onClick={() => setMobileSheetOpen(true)}
                   aria-label="Open menu"
-                  className="md:hidden relative flex items-center justify-center h-9 w-9 rounded-full bg-zinc-900 border border-zinc-800 text-white"
+                  className="md:hidden relative flex items-center justify-center h-9 w-9 rounded-full clay-pill text-[#262b29]"
                 >
                   <Menu className="h-5 w-5" />
                   {user.role === "partner" && pendingCount > 0 && (
-                    <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-[10px] font-bold text-zinc-950">
+                    <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full clay-lavender text-[10px] font-bold">
                       {pendingCount}
                     </span>
                   )}
@@ -278,7 +278,7 @@ export default function Nav({ onOpenAuth }: NavProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setMobileSheetOpen(false)}
-            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm md:hidden flex items-end"
+            className="fixed inset-0 z-50 bg-[#262b29]/45 backdrop-blur-sm md:hidden flex items-end"
           >
             <motion.div
               initial={{ y: "100%" }}
@@ -286,28 +286,28 @@ export default function Nav({ onOpenAuth }: NavProps) {
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 28, stiffness: 300 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full rounded-t-3xl bg-zinc-950 border-t border-zinc-800 p-6 pb-8 space-y-4"
+              className="w-full rounded-t-3xl clay-card p-6 pb-8 space-y-4"
             >
-              <div className="mx-auto h-1.5 w-12 rounded-full bg-zinc-800 mb-2" />
-              <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
+              <div className="mx-auto h-1.5 w-12 rounded-full bg-[#b8b5ab] mb-2" />
+              <div className="flex items-center justify-between pb-3 border-b border-[#c3c0b7]">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-zinc-950 font-bold uppercase">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full clay-sage font-bold uppercase">
                     {user.name?.[0] || <UserIcon className="h-5 w-5" />}
                   </div>
                   <div>
-                    <p className="font-semibold text-white">{user.name}</p>
-                    <p className="text-xs text-zinc-400">{user.email}</p>
+                    <p className="font-bold text-[#262b29]">{user.name}</p>
+                    <p className="text-xs text-[#555b57]">{user.email}</p>
                   </div>
                 </div>
                 <button
                   onClick={() => setMobileSheetOpen(false)}
-                  className="rounded-full p-2 text-zinc-400 hover:bg-zinc-900"
+                  className="rounded-full p-2 clay-pill text-[#4a514e]"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 {user.role === "partner" &&
                   partnerLinks.map((item) => {
                     const Icon = item.icon;
@@ -316,14 +316,14 @@ export default function Nav({ onOpenAuth }: NavProps) {
                         key={item.href}
                         href={item.href}
                         onClick={() => setMobileSheetOpen(false)}
-                        className="flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-medium text-zinc-200 hover:bg-zinc-900"
+                        className="flex items-center justify-between rounded-2xl clay-pill px-4 py-3 text-sm font-semibold text-[#262b29]"
                       >
                         <span className="flex items-center gap-3">
-                          <Icon className="h-4 w-4" />
+                          <Icon className="h-4 w-4 text-[#5c7c6d]" />
                           {item.label}
                         </span>
                         {typeof item.badge === "number" && item.badge > 0 && (
-                          <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-xs font-bold text-zinc-950">
+                          <span className="rounded-full clay-lavender px-2 py-0.5 text-xs font-bold">
                             {item.badge}
                           </span>
                         )}
@@ -336,25 +336,25 @@ export default function Nav({ onOpenAuth }: NavProps) {
                     <Link
                       href="/user/book"
                       onClick={() => setMobileSheetOpen(false)}
-                      className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-zinc-200 hover:bg-zinc-900"
+                      className="flex items-center gap-3 rounded-2xl clay-pill px-4 py-3 text-sm font-semibold text-[#262b29]"
                     >
-                      <Car className="h-4 w-4" />
+                      <Car className="h-4 w-4 text-[#5c7c6d]" />
                       Book a Ride
                     </Link>
                     <Link
                       href="/user/bookings"
                       onClick={() => setMobileSheetOpen(false)}
-                      className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-zinc-200 hover:bg-zinc-900"
+                      className="flex items-center gap-3 rounded-2xl clay-pill px-4 py-3 text-sm font-semibold text-[#262b29]"
                     >
-                      <ClipboardList className="h-4 w-4" />
+                      <ClipboardList className="h-4 w-4 text-[#687c85]" />
                       My Bookings
                     </Link>
                     <Link
                       href="/partner/onboarding/vehicle"
                       onClick={() => setMobileSheetOpen(false)}
-                      className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-zinc-200 hover:bg-zinc-900"
+                      className="flex items-center gap-3 rounded-2xl clay-pill px-4 py-3 text-sm font-semibold text-[#262b29]"
                     >
-                      <Briefcase className="h-4 w-4" />
+                      <Briefcase className="h-4 w-4 text-[#7d77a1]" />
                       Become a Partner
                     </Link>
                   </>
@@ -362,7 +362,7 @@ export default function Nav({ onOpenAuth }: NavProps) {
 
                 <button
                   onClick={handleLogout}
-                  className="w-full flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-red-400 hover:bg-red-500/10 cursor-pointer"
+                  className="w-full flex items-center gap-3 rounded-2xl bg-[#ebd8d5] border border-[#d6b6b0] px-4 py-3 text-sm font-bold text-[#9d534b] cursor-pointer"
                 >
                   <LogOut className="h-4 w-4" />
                   Logout
