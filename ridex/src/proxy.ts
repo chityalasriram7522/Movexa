@@ -55,7 +55,8 @@ export async function proxy(req: NextRequest) {
   if (
     pathname.startsWith("/api/partner") &&
     !pathname.startsWith("/api/partner/onboarding") &&
-    !pathname.startsWith("/api/partner/status")
+    !pathname.startsWith("/api/partner/status") &&
+    !pathname.startsWith("/api/partner/ride")
   ) {
     if (role !== "partner") {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });

@@ -207,14 +207,20 @@ export default function UserLiveRidePage() {
     setVerifyingOtp(true);
     setVerifyNotice("");
     try {
-      const { data } = await axios.post(
-        `/api/partner/ride/${booking._id}/verify-pickup-otp`,
-        {
-          otp: booking.pickupOtp,
-        }
-      );
-      if (data?.booking) {
-        setBooking(data.booking);
+      let res;
+      try {
+        res = await axios.post(
+          `/api/booking/${booking._id}/verify-pickup-otp`,
+          { otp: booking.pickupOtp }
+        );
+      } catch (err: unknown) {
+        res = await axios.post(
+          `/api/partner/ride/${booking._id}/verify-pickup-otp`,
+          { otp: booking.pickupOtp }
+        );
+      }
+      if (res?.data?.booking) {
+        setBooking(res.data.booking);
       } else {
         const fresh = await axios.get(`/api/booking/${booking._id}`);
         if (fresh.data?.booking) setBooking(fresh.data.booking);
@@ -235,9 +241,15 @@ export default function UserLiveRidePage() {
     setVerifyingOtp(true);
     setVerifyNotice("");
     try {
-      await axios.post(`/api/partner/ride/${booking._id}/verify-drop-otp`, {
-        otp: booking.dropOtp,
-      });
+      try {
+        await axios.post(`/api/booking/${booking._id}/verify-drop-otp`, {
+          otp: booking.dropOtp,
+        });
+      } catch (err: unknown) {
+        await axios.post(`/api/partner/ride/${booking._id}/verify-drop-otp`, {
+          otp: booking.dropOtp,
+        });
+      }
       setBooking((prev) =>
         prev
           ? { ...prev, bookingStatus: "completed", paymentStatus: "paid" }

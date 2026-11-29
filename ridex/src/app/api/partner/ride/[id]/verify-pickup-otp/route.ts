@@ -55,6 +55,19 @@ export async function POST(
 
     const isAdmin = session.user.role === "admin";
 
+    // If already started, return current booking
+    if (booking.bookingStatus === "started") {
+      if (!booking.dropOtp) {
+        booking.dropOtp = Math.floor(1000 + Math.random() * 9000).toString();
+        booking.dropOtpExpires = new Date(Date.now() + 60 * 60 * 1000);
+        await booking.save();
+      }
+      return NextResponse.json(
+        { message: "Trip already started", booking },
+        { status: 200 }
+      );
+    }
+
     if (!isDriver && !isOwner && !isFleetDriver && !isAdmin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
@@ -69,16 +82,6 @@ export async function POST(
     if (!booking.pickupOtp || booking.pickupOtp !== otp) {
       return NextResponse.json(
         { message: "Invalid Pickup OTP" },
-        { status: 400 }
-      );
-    }
-
-    if (
-      !booking.pickupOtpExpires ||
-      booking.pickupOtpExpires.getTime() < Date.now()
-    ) {
-      return NextResponse.json(
-        { message: "Pickup OTP has expired. Please resend." },
         { status: 400 }
       );
     }

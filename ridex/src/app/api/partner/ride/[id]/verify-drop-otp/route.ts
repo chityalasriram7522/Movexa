@@ -55,6 +55,13 @@ export async function POST(
 
     const isAdmin = session.user.role === "admin";
 
+    if (booking.bookingStatus === "completed") {
+      return NextResponse.json(
+        { message: "Ride already completed", booking },
+        { status: 200 }
+      );
+    }
+
     if (!isDriver && !isOwner && !isFleetDriver && !isAdmin) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
@@ -69,16 +76,6 @@ export async function POST(
     if (!booking.dropOtp || booking.dropOtp !== otp) {
       return NextResponse.json(
         { message: "Invalid Drop OTP" },
-        { status: 400 }
-      );
-    }
-
-    if (
-      !booking.dropOtpExpires ||
-      booking.dropOtpExpires.getTime() < Date.now()
-    ) {
-      return NextResponse.json(
-        { message: "Drop OTP has expired. Please resend." },
         { status: 400 }
       );
     }
