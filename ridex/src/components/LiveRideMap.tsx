@@ -24,15 +24,23 @@ interface LiveRideMapProps {
   pickupAddress: string;
   dropAddress: string;
   onRouteUpdate?: (distanceKm: number, etaMinutes: number) => void;
+  onRouteLoaded?: (coords: [number, number][], distanceKm: number, etaMinutes: number) => void;
 }
 
 function FitLiveBounds({ points }: { points: [number, number][] }) {
   const map = useMap();
+  const fittedKeyRef = React.useRef<string>("");
 
   useEffect(() => {
     if (points.length >= 2) {
-      const bounds = L.latLngBounds(points);
-      map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
+      const pFirst = points[0];
+      const pLast = points[points.length - 1];
+      const key = `${pFirst[0].toFixed(3)}_${pFirst[1].toFixed(3)}_${pLast[0].toFixed(3)}_${pLast[1].toFixed(3)}`;
+      if (fittedKeyRef.current !== key) {
+        fittedKeyRef.current = key;
+        const bounds = L.latLngBounds(points);
+        map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
+      }
     }
   }, [map, points]);
 
@@ -76,6 +84,7 @@ export default function LiveRideMap({
   pickupAddress,
   dropAddress,
   onRouteUpdate,
+  onRouteLoaded,
 }: LiveRideMapProps) {
   const [routeCoords, setRouteCoords] = useState<[number, number][]>([]);
   const [isDark, setIsDark] = useState(() =>
@@ -103,8 +112,6 @@ export default function LiveRideMap({
     : "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
   const isStarted = bookingStatus === "started";
-  const targetLat = isStarted ? dropLat : pickupLat;
-  const targetLon = isStarted ? dropLon : pickupLon;
 
   const driverIcon = useMemo(
     () =>
@@ -178,7 +185,12 @@ export default function LiveRideMap({
 
     const loadRoute = async () => {
       try {
-        const url = `https://router.project-osrm.org/route/v1/driving/${driverLon},${driverLat};${targetLon},${targetLat}?overview=full&geometries=geojson`;
+        const originLon = isStarted ? pickupLon : driverLon;
+        const originLat = isStarted ? pickupLat : driverLat;
+        const destLon = isStarted ? dropLon : pickupLon;
+        const destLat = isStarted ? dropLat : pickupLat;
+
+        const url = `https://router.project-osrm.org/route/v1/driving/${originLon},${originLat};${destLon},${destLat}?overview=full&geometries=geojson`;
         const { data } = await axios.get(url);
         const route = data?.routes?.[0];
         if (!cancelled && route) {
@@ -189,13 +201,17 @@ export default function LiveRideMap({
           const mins = Math.max(1, Math.round(route.duration / 60));
           setRouteCoords(coords);
           onRouteUpdate?.(km, mins);
+          onRouteLoaded?.(coords, km, mins);
         }
       } catch {
         if (!cancelled) {
-          setRouteCoords([
-            [driverLat, driverLon],
-            [targetLat, targetLon],
-          ]);
+          const fallback: [number, number][] = [
+            [isStarted ? pickupLat : driverLat, isStarted ? pickupLon : driverLon],
+            [isStarted ? dropLat : pickupLat, isStarted ? dropLon : pickupLon],
+          ];
+          setRouteCoords(fallback);
+          onRouteUpdate?.(2.5, 5);
+          onRouteLoaded?.(fallback, 2.5, 5);
         }
       }
     };
@@ -204,17 +220,17 @@ export default function LiveRideMap({
     return () => {
       cancelled = true;
     };
-  }, [driverLat, driverLon, targetLat, targetLon, onRouteUpdate]);
+  }, [isStarted, pickupLat, pickupLon, dropLat, dropLon]);
 
   const boundsPoints: [number, number][] = useMemo(
     () =>
       routeCoords.length >= 2
         ? routeCoords
         : [
-            [driverLat, driverLon],
-            [targetLat, targetLon],
+            [pickupLat, pickupLon],
+            [dropLat, dropLon],
           ],
-    [routeCoords, driverLat, driverLon, targetLat, targetLon]
+    [routeCoords, pickupLat, pickupLon, dropLat, dropLon]
   );
 
   return (

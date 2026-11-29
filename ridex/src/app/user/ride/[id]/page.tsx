@@ -19,6 +19,9 @@ import {
   Banknote,
   CreditCard,
   CheckCircle2,
+  MapPinCheck,
+  FastForward,
+  BellRing,
 } from "lucide-react";
 import Nav from "@/components/Nav";
 import RideChat from "@/components/RideChat";
@@ -65,6 +68,8 @@ interface RideBookingDetails {
   driverMobileNumber: string;
   pickupOtp?: string;
   dropOtp?: string;
+  distanceKm?: number;
+  durationMin?: number;
   driver?: {
     name: string;
     location?: { coordinates: [number, number] };
@@ -75,6 +80,69 @@ interface RideBookingDetails {
     vehicleModel: string;
     imageUrl?: string;
   };
+}
+
+function playArrivalChime() {
+  try {
+    const AudioContextClass =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioContextClass) return;
+    const ctx = new AudioContextClass();
+    const now = ctx.currentTime;
+
+    const o1 = ctx.createOscillator();
+    const g1 = ctx.createGain();
+    o1.type = "sine";
+    o1.frequency.setValueAtTime(659.25, now);
+    g1.gain.setValueAtTime(0.18, now);
+    g1.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+    o1.connect(g1);
+    g1.connect(ctx.destination);
+    o1.start(now);
+    o1.stop(now + 0.35);
+
+    const o2 = ctx.createOscillator();
+    const g2 = ctx.createGain();
+    o2.type = "sine";
+    o2.frequency.setValueAtTime(830.61, now + 0.15);
+    g2.gain.setValueAtTime(0.2, now + 0.15);
+    g2.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+    o2.connect(g2);
+    g2.connect(ctx.destination);
+    o2.start(now + 0.15);
+    o2.stop(now + 0.55);
+
+    const o3 = ctx.createOscillator();
+    const g3 = ctx.createGain();
+    o3.type = "sine";
+    o3.frequency.setValueAtTime(987.77, now + 0.3);
+    g3.gain.setValueAtTime(0.22, now + 0.3);
+    g3.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+    o3.connect(g3);
+    g3.connect(ctx.destination);
+    o3.start(now + 0.3);
+    o3.stop(now + 0.85);
+  } catch {
+    // Autoplay or audio context permission, ignore
+  }
+}
+
+function interpolateWaypoints(
+  start: [number, number],
+  end: [number, number],
+  count = 25
+): [number, number][] {
+  const pts: [number, number][] = [];
+  for (let i = 0; i <= count; i++) {
+    const t = i / count;
+    pts.push([
+      start[0] + (end[0] - start[0]) * t,
+      start[1] + (end[1] - start[1]) * t,
+    ]);
+  }
+  return pts;
 }
 
 const CANCELLATION_REASONS = [
@@ -109,6 +177,10 @@ export default function UserLiveRidePage() {
   const [confirmError, setConfirmError] = useState("");
   const [verifyingOtp, setVerifyingOtp] = useState(false);
   const [verifyNotice, setVerifyNotice] = useState("");
+
+  const [tripWaypoints, setTripWaypoints] = useState<[number, number][]>([]);
+  const [destinationReached, setDestinationReached] = useState(false);
+  const [chimePlayed, setChimePlayed] = useState(false);
 
   const handleConfirmCash = async () => {
     if (!booking) return;
@@ -448,6 +520,25 @@ export default function UserLiveRidePage() {
     setEtaInfo({ km, min });
   }, []);
 
+  const handleRouteLoaded = useCallback(
+    (coords: [number, number][], distanceKm: number, etaMinutes: number) => {
+      if (coords && coords.length >= 2) {
+        setTripWaypoints(coords);
+        setEtaInfo({ km: distanceKm, min: etaMinutes });
+      }
+    },
+    []
+  );
+
+  const handleFastForwardToDestination = useCallback(() => {
+    if (!booking) return;
+    const [dLon, dLat] = booking.dropLocation.coordinates;
+    setDriverCoords({ lat: dLat, lon: dLon });
+    setDestinationReached(true);
+    setEtaInfo({ km: 0, min: 0 });
+    playArrivalChime();
+  }, [booking]);
+
   // Smooth live movement for fleet vehicles or test driver simulation
   useEffect(() => {
     if (
@@ -457,39 +548,86 @@ export default function UserLiveRidePage() {
       return;
     }
 
-    const isFleetDriver =
-      booking.driver?.name?.toLowerCase().includes("fleet") ||
-      booking.vehicle?.number?.startsWith("MOVEXA-");
+    // SCENARIO 1: Driver Arriving (status === "confirmed")
+    if (booking.bookingStatus === "confirmed") {
+      const pLat = booking.pickupLocation.coordinates[1];
+      const pLon = booking.pickupLocation.coordinates[0];
 
-    if (!isFleetDriver) return;
+      const interval = setInterval(() => {
+        setDriverCoords((prev) => {
+          if (!prev) return { lat: pLat + 0.0085, lon: pLon - 0.0075 };
+          const dLat = pLat - prev.lat;
+          const dLon = pLon - prev.lon;
+          const dist = Math.sqrt(dLat * dLat + dLon * dLon);
+          if (dist < 0.0004) {
+            return { lat: pLat, lon: pLon };
+          }
+          return {
+            lat: prev.lat + dLat * 0.1,
+            lon: prev.lon + dLon * 0.1,
+          };
+        });
+      }, 1000);
 
-    const targetLon =
-      booking.bookingStatus === "started"
-        ? booking.dropLocation.coordinates[0]
-        : booking.pickupLocation.coordinates[0];
-    const targetLat =
-      booking.bookingStatus === "started"
-        ? booking.dropLocation.coordinates[1]
-        : booking.pickupLocation.coordinates[1];
+      return () => clearInterval(interval);
+    }
 
-    const interval = setInterval(() => {
-      setDriverCoords((prev) => {
-        if (!prev) return { lat: targetLat, lon: targetLon };
-        const dLat = targetLat - prev.lat;
-        const dLon = targetLon - prev.lon;
-        const dist = Math.sqrt(dLat * dLat + dLon * dLon);
-        if (dist < 0.0001) return prev;
+    // SCENARIO 2: Ride in Progress / Moving to Destination (status === "started")
+    if (booking.bookingStatus === "started") {
+      const dLat = booking.dropLocation.coordinates[1];
+      const dLon = booking.dropLocation.coordinates[0];
+      const pLat = booking.pickupLocation.coordinates[1];
+      const pLon = booking.pickupLocation.coordinates[0];
 
-        const step = Math.min(0.12, 0.001 / Math.max(dist, 0.0001));
-        return {
-          lat: prev.lat + dLat * step,
-          lon: prev.lon + dLon * step,
-        };
-      });
-    }, 2000);
+      const waypoints =
+        tripWaypoints.length >= 4
+          ? tripWaypoints
+          : interpolateWaypoints([pLat, pLon], [dLat, dLon], 25);
 
-    return () => clearInterval(interval);
-  }, [booking?.bookingStatus, booking?.driver?.name, booking?.vehicle?.number, booking?.dropLocation, booking?.pickupLocation]);
+      const totalSteps = waypoints.length;
+      let currentIndex = 0;
+
+      const interval = setInterval(() => {
+        currentIndex++;
+        if (currentIndex >= totalSteps) {
+          setDriverCoords({ lat: dLat, lon: dLon });
+          setDestinationReached(true);
+          setEtaInfo({ km: 0, min: 0 });
+          clearInterval(interval);
+          return;
+        }
+
+        const point = waypoints[currentIndex];
+        setDriverCoords({ lat: point[0], lon: point[1] });
+
+        const progress = currentIndex / (totalSteps - 1);
+        const remaining = Math.max(0, 1 - progress);
+        const baseKm = booking.distanceKm || 2.5;
+        const baseMin = booking.durationMin || 5;
+
+        setEtaInfo({
+          km: Number((baseKm * remaining).toFixed(1)),
+          min: Math.max(1, Math.round(baseMin * remaining)),
+        });
+      }, 1000);
+
+      return () => clearInterval(interval);
+    }
+  }, [
+    booking?.bookingStatus,
+    tripWaypoints,
+    booking?.distanceKm,
+    booking?.durationMin,
+    booking?.pickupLocation,
+    booking?.dropLocation,
+  ]);
+
+  useEffect(() => {
+    if (destinationReached && !chimePlayed) {
+      setChimePlayed(true);
+      playArrivalChime();
+    }
+  }, [destinationReached, chimePlayed]);
 
   if (loading) {
     return (
@@ -614,6 +752,7 @@ export default function UserLiveRidePage() {
               pickupAddress={booking.pickupAddress}
               dropAddress={booking.dropAddress}
               onRouteUpdate={handleRouteUpdate}
+              onRouteLoaded={handleRouteLoaded}
             />
           </div>
 
@@ -624,9 +763,11 @@ export default function UserLiveRidePage() {
               <div className="min-w-0">
                 <span
                   className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
-                    isDriverNearPickup && booking.bookingStatus === "confirmed"
-                      ? "clay-sage text-white animate-pulse"
-                      : "clay-pale-sage text-[#262b29]"
+                    destinationReached && booking.bookingStatus === "started"
+                      ? "bg-emerald-600 text-white animate-pulse"
+                      : isDriverNearPickup && booking.bookingStatus === "confirmed"
+                        ? "clay-sage text-white animate-pulse"
+                        : "clay-pale-sage text-[#262b29]"
                   }`}
                 >
                   {booking.bookingStatus === "confirmed"
@@ -634,7 +775,9 @@ export default function UserLiveRidePage() {
                       ? "Driver Has Arrived"
                       : "Driver Arriving"
                     : booking.bookingStatus === "started"
-                      ? "On Trip"
+                      ? destinationReached
+                        ? "🎉 Destination Reached"
+                        : "On Trip"
                       : booking.bookingStatus.replace("_", " ")}
                 </span>
                 <h1 className="text-lg sm:text-xl font-extrabold text-[#262b29] truncate mt-1">
@@ -770,6 +913,86 @@ export default function UserLiveRidePage() {
               </div>
             )}
 
+            {/* Destination Reached & Settle Fare Notification Card */}
+            {destinationReached && booking.bookingStatus === "started" && (
+              <div className="rounded-2xl clay-card p-3.5 bg-gradient-to-r from-emerald-950/20 via-[#dedcd5] to-[#dedcd5] border-2 border-emerald-600/70 shadow-lg space-y-2.5 mt-2.5 animate-in fade-in slide-in-from-top-3 duration-300">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-md shrink-0">
+                    <MapPinCheck className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h4 className="text-xs sm:text-sm font-extrabold text-[#262b29] flex items-center gap-1.5 truncate">
+                      🎉 Reached Destination!
+                      <span className="text-[10px] uppercase font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-md shrink-0">
+                        Arrived
+                      </span>
+                    </h4>
+                    <p className="text-[11px] text-[#555b57] truncate">
+                      Driver arrived at drop location. Please pay fare & share Drop PIN.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Fare Summary & Payment Notice */}
+                <div className="rounded-xl bg-[#dedcd5]/90 p-2.5 flex items-center justify-between border border-[#c3c0b7]">
+                  <div>
+                    <p className="text-[10px] text-[#555b57] uppercase font-bold tracking-wider">
+                      Trip Fare
+                    </p>
+                    <p className="text-lg font-black text-[#262b29]">₹{booking.fare}</p>
+                  </div>
+                  <div className="text-right">
+                    <span
+                      className={`inline-block text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                        booking.paymentStatus === "paid"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-amber-100 text-amber-800"
+                      }`}
+                    >
+                      {booking.paymentStatus === "paid"
+                        ? "Paid Online ✓"
+                        : "Cash / Payment Due"}
+                    </span>
+                    <p className="text-[10px] text-[#555b57] mt-0.5">
+                      {booking.paymentStatus === "paid"
+                        ? "No cash needed"
+                        : `Pay ₹${booking.fare} to driver`}
+                    </p>
+                  </div>
+                </div>
+
+                {booking.paymentStatus !== "paid" && (
+                  <div className="grid grid-cols-2 gap-2 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={handleOnlinePayment}
+                      disabled={payingOnline}
+                      className="w-full rounded-xl clay-sage px-3 py-2 text-xs font-bold text-white transition hover:scale-[1.01] active:scale-98 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
+                    >
+                      {payingOnline ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <CreditCard className="h-3.5 w-3.5" />
+                      )}
+                      Pay ₹{booking.fare} Online
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setVerifyNotice(
+                          `Cash ₹${booking.fare} confirmed with driver. Share Drop PIN below.`
+                        );
+                      }}
+                      className="w-full rounded-xl clay-card px-3 py-2 text-xs font-bold text-[#262b29] transition hover:scale-[1.01] active:scale-98 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm border border-[#c3c0b7]"
+                    >
+                      <Banknote className="h-3.5 w-3.5 text-emerald-600" />
+                      Pay Cash (₹{booking.fare})
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Live Verification OTP Banner (Pickup & Drop) */}
             {((booking.bookingStatus === "confirmed" && booking.pickupOtp) ||
               (booking.bookingStatus === "started" && booking.dropOtp)) && (
@@ -846,23 +1069,49 @@ export default function UserLiveRidePage() {
                   <div className="rounded-2xl clay-card p-3 bg-[#e8e6df] border border-[#5c7c6d]/30 text-xs space-y-2 mt-2 shrink-0 shadow-sm">
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-[#262b29] flex items-center gap-1.5 text-[11px]">
-                        <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
+                        <span
+                          className={`h-2 w-2 rounded-full ${
+                            destinationReached
+                              ? "bg-emerald-500"
+                              : "bg-emerald-500 animate-ping"
+                          }`}
+                        />
                         Movexa Fleet Simulation
                       </span>
-                      <span className="text-[10px] text-[#555b57]">Self-Service Test</span>
+                      {!destinationReached && (
+                        <button
+                          type="button"
+                          onClick={handleFastForwardToDestination}
+                          className="text-[10px] text-[#5c7c6d] hover:underline font-bold flex items-center gap-1 cursor-pointer"
+                        >
+                          <FastForward className="h-3 w-3" />
+                          Skip to Destination
+                        </button>
+                      )}
+                      {destinationReached && (
+                        <span className="text-[10px] text-emerald-700 font-bold">
+                          At Destination ✓
+                        </span>
+                      )}
                     </div>
                     <button
                       type="button"
                       onClick={handleVerifyDropOtp}
                       disabled={verifyingOtp}
-                      className="w-full rounded-xl clay-sage px-3 py-2 text-xs font-bold text-white transition hover:scale-[1.01] active:scale-98 flex items-center justify-center gap-2 cursor-pointer shadow-sm disabled:opacity-50"
+                      className={`w-full rounded-xl px-3 py-2 text-xs font-bold text-white transition hover:scale-[1.01] active:scale-98 flex items-center justify-center gap-2 cursor-pointer shadow-sm disabled:opacity-50 ${
+                        destinationReached
+                          ? "bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 shadow-md animate-pulse"
+                          : "clay-sage"
+                      }`}
                     >
                       {verifyingOtp ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : (
                         <CheckCircle2 className="h-3.5 w-3.5" />
                       )}
-                      Complete Ride (Driver verifies PIN {booking.dropOtp})
+                      {destinationReached
+                        ? `Driver Confirms Payment & Ends Ride (PIN ${booking.dropOtp})`
+                        : `Complete Ride (Driver verifies PIN ${booking.dropOtp})`}
                     </button>
                     {verifyNotice && (
                       <p className="text-[11px] text-[#8a3f37] font-semibold">{verifyNotice}</p>
@@ -877,6 +1126,9 @@ export default function UserLiveRidePage() {
               <RideChat
                 bookingId={booking._id}
                 role="user"
+                destinationReached={destinationReached}
+                fare={booking.fare}
+                dropOtp={booking.dropOtp}
                 disabled={
                   booking.bookingStatus === "cancelled" ||
                   booking.bookingStatus === "completed"

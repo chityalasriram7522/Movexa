@@ -18,6 +18,9 @@ interface RideChatProps {
   role: "user" | "driver";
   disabled?: boolean;
   className?: string;
+  destinationReached?: boolean;
+  fare?: number;
+  dropOtp?: string;
 }
 
 function sortMessagesAscending(list: ChatMessageItem[]): ChatMessageItem[] {
@@ -48,6 +51,9 @@ export default function RideChat({
   role,
   disabled = false,
   className,
+  destinationReached = false,
+  fare,
+  dropOtp,
 }: RideChatProps) {
   const [messages, setMessages] = useState<ChatMessageItem[]>([]);
   const [input, setInput] = useState("");
@@ -57,8 +63,19 @@ export default function RideChat({
   const [driverTyping, setDriverTyping] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
+  const destinationSuggestions = destinationReached
+    ? [
+        `💵 Paying ₹${fare ?? ""} Cash`,
+        `💳 Paid ₹${fare ?? ""} Online`,
+        `🔑 Drop PIN is ${dropOtp ?? ""}`,
+        "⭐ Thank you for the ride!",
+      ]
+    : null;
+
   const suggestions =
-    customSuggestions ?? (DEFAULT_SUGGESTIONS[role] || DEFAULT_SUGGESTIONS.user);
+    customSuggestions ??
+    destinationSuggestions ??
+    (DEFAULT_SUGGESTIONS[role] || DEFAULT_SUGGESTIONS.user);
 
   useEffect(() => {
     const loadMessages = async () => {
@@ -258,6 +275,20 @@ export default function RideChat({
               </div>
             );
           })
+        )}
+
+        {destinationReached && (
+          <div className="flex justify-start my-1 animate-in fade-in slide-in-from-bottom-2 duration-300">
+            <div className="max-w-[88%] rounded-2xl p-3 text-xs leading-relaxed shadow-md bg-emerald-900/15 border border-emerald-500/50 text-[#262b29]">
+              <div className="flex items-center gap-1.5 text-emerald-800 font-extrabold text-[11px] mb-1">
+                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                Driver &bull; Reached Destination
+              </div>
+              <p className="font-semibold text-[#262b29]">
+                We have arrived at your destination! Please pay ₹{fare ?? "fare"} and share your 4-digit Drop PIN ({dropOtp ?? "PIN"}) to complete the ride.
+              </p>
+            </div>
+          </div>
         )}
 
         {driverTyping && (
