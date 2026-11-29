@@ -211,7 +211,7 @@ export default function RideChat({
 
       <div
         ref={scrollContainerRef}
-        className="flex-1 min-h-[140px] max-h-[360px] lg:max-h-none overflow-y-auto p-3 space-y-2.5 bg-[#dedcd5]/30"
+        className="flex-1 min-h-[140px] max-h-[360px] lg:max-h-none overflow-y-auto no-scrollbar p-3 space-y-2.5 bg-[#dedcd5]/30"
       >
         {messages.length === 0 ? (
           <div className="text-center py-6 sm:py-8 space-y-1">
