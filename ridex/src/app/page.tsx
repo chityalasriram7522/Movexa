@@ -8,10 +8,15 @@ import AdminDashboard from "@/components/AdminDashboard";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ view?: string }>;
+}) {
+  const { view } = await searchParams;
   const session = await auth();
 
-  if (session?.user?.id) {
+  if (session?.user?.id && view !== "home") {
     await connectDB();
     const dbUser = await User.findById(session.user.id)
       .select("-password -otp -otpExpiresAt")

@@ -132,11 +132,14 @@ export default function Nav({ onOpenAuth }: NavProps) {
     { href: "/partner/active-ride", label: "Active Ride", icon: Navigation },
   ];
 
+  const logoHref =
+    user?.role === "partner" || user?.role === "admin" ? "/?view=home" : "/";
+
   return (
     <>
       <header className="fixed top-4 left-0 right-0 z-40 px-4">
         <nav className="mx-auto max-w-6xl rounded-full clay-card px-4 sm:px-6 py-2.5 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5 group">
+          <Link href={logoHref} className="flex items-center gap-2.5 group">
             <div className="flex h-9 w-9 items-center justify-center rounded-full clay-sage transition-transform group-hover:scale-105">
               <Car className="h-5 w-5" />
             </div>
@@ -274,6 +277,27 @@ export default function Nav({ onOpenAuth }: NavProps) {
                             {user.role}
                           </span>
                         </div>
+
+                        {user.role === "partner" && (
+                          <>
+                            <Link
+                              href="/"
+                              onClick={() => setDropdownOpen(false)}
+                              className="flex items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-medium text-[#2f3532] hover:bg-[#e1dfd7] transition"
+                            >
+                              <Home className="h-4 w-4 text-[#5c7c6d]" />
+                              Partner Dashboard
+                            </Link>
+                            <Link
+                              href="/user/book"
+                              onClick={() => setDropdownOpen(false)}
+                              className="flex items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-medium text-[#2f3532] hover:bg-[#e1dfd7] transition"
+                            >
+                              <Car className="h-4 w-4 text-[#687c85]" />
+                              Book a Ride
+                            </Link>
+                          </>
+                        )}
 
                         {user.role === "user" && (
                           <>
