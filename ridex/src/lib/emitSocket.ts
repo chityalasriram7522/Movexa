@@ -10,10 +10,16 @@ export async function emitSocketEvent(
   if (!socketServerUrl) return;
 
   try {
+    const internalSecret = process.env.SOCKET_INTERNAL_SECRET;
     await axios.post(
       `${socketServerUrl.replace(/\/$/, "")}/emit`,
       { event, userId, data },
-      { timeout: 4000 }
+      {
+        timeout: 4000,
+        headers: internalSecret
+          ? { "x-internal-secret": internalSecret }
+          : undefined,
+      }
     );
   } catch (error) {
     console.warn(`Socket bridge emit failed for event "${event}":`, error);

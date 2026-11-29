@@ -18,7 +18,8 @@ app.use(
     credentials: true,
   })
 );
-app.use(express.json());
+app.use(express.json({ limit: "100kb" }));
+app.disable("x-powered-by");
 
 const server = http.createServer(app);
 const io = new Server(server, {
@@ -58,6 +59,14 @@ app.get("/health", (_req, res) => {
 // REST-to-Socket Bridge
 app.post("/emit", async (req, res) => {
   try {
+    const expectedSecret = process.env.SOCKET_INTERNAL_SECRET;
+    if (
+      expectedSecret &&
+      req.headers["x-internal-secret"] !== expectedSecret
+    ) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
     const { event, userId, data } = req.body;
     if (!event || !userId) {
       return res.status(400).json({ message: "event and userId are required" });

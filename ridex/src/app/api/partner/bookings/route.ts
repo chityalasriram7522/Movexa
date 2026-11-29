@@ -19,6 +19,7 @@ export async function GET(req: NextRequest) {
     }
 
     const bookings = await Booking.find(query)
+      .select("-pickupOtp -pickupOtpExpires -dropOtp -dropOtpExpires")
       .populate("user", "name email mobileNumber")
       .populate("vehicle", "type number vehicleModel imageUrl")
       .sort({ createdAt: -1 })

@@ -16,6 +16,7 @@ export async function GET() {
       driver: session.user.id,
       bookingStatus: { $in: ["confirmed", "started"] },
     })
+      .select("-pickupOtp -pickupOtpExpires -dropOtp -dropOtpExpires")
       .populate("user", "name email mobileNumber")
       .populate("vehicle", "type number vehicleModel imageUrl")
       .sort({ updatedAt: -1 })

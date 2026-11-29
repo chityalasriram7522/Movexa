@@ -17,6 +17,7 @@ export async function GET(
     await connectDB();
 
     const booking = await Booking.findById(id)
+      .select("-pickupOtp -pickupOtpExpires -dropOtp -dropOtpExpires")
       .populate("user", "name email mobileNumber")
       .populate("driver", "name email mobileNumber location isOnline")
       .populate("vehicle", "type number vehicleModel imageUrl baseFare pricePerKm waitingCharge");
