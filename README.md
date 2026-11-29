@@ -2,14 +2,14 @@
 
 Movexa is a full-stack, multi-partner vehicle booking web application featuring a two-folder monorepo architecture:
 
-- **`ridex/`** — Next.js App Router (TypeScript, Tailwind CSS, Auth.js v5, Redux Toolkit, Leaflet + OSRM + Geoapify, Razorpay, Cloudinary, ZEGOCLOUD Video KYC, Google Gemini AI quick-reply chat, Recharts). Designed for Vercel deployment.
+- **`Movexa/`** — Next.js App Router (TypeScript, Tailwind CSS, Auth.js v5, Redux Toolkit, Leaflet + OSRM + Geoapify, Razorpay, Cloudinary, ZEGOCLOUD Video KYC, Google Gemini AI quick-reply chat, Recharts). Designed for Vercel deployment.
 - **`socket-server/`** — Standalone Node.js + Express + Socket.io + Mongoose real-time server for driver GPS presence, ride room tracking, REST-to-Socket event bridging, and live chat. Designed for Render deployment.
 
 ---
 
 ## Architecture Overview
 
-### 1. `ridex/` (Frontend & Next.js Backend)
+### 1. `Movexa/` (Frontend & Next.js Backend)
 - **Database Models (`src/models/`)**: `User` (2dsphere geospatial index), `Vehicle`, `PartnerDocs`, `PartnerBank`, `Booking`, `ChatMessage`.
 - **Auth & Role Protection**: Auth.js v5 (`next-auth@beta`) with Google OAuth + Credentials + 6-digit Gmail OTP verification (`nodemailer`), 10-day JWT sessions, and `src/proxy.ts` role-based guards (`/admin/*`, `/partner/*`).
 - **Customer Flow**:
@@ -41,7 +41,7 @@ npm run dev
 
 ### 2. Start the Next.js App (`ridex/`)
 ```bash
-cd ridex
+cd Movexa
 cp .env.example .env.local
 npm install
 npm run dev
