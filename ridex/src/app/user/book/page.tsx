@@ -70,19 +70,40 @@ function BookRideContent() {
   const user = useSelector((state: RootState) => state.user.user);
 
   const initialVehicle = searchParams.get("vehicle") || "all";
+  const initialPickup = searchParams.get("pickup") || "";
+  const initialDrop = searchParams.get("drop") || "";
+  const initialPickupLat = searchParams.get("pickupLat");
+  const initialPickupLon = searchParams.get("pickupLon");
+  const initialDropLat = searchParams.get("dropLat");
+  const initialDropLon = searchParams.get("dropLon");
+
   const [vehicle, setVehicle] = useState(
     VEHICLES.some((v) => v.id === initialVehicle) ? initialVehicle : "all"
   );
   const [mobileInput, setMobileInput] = useState<string | null>(null);
-  const [pickupQuery, setPickupQuery] = useState("");
+  const [pickupQuery, setPickupQuery] = useState(initialPickup);
   const [pickupSelected, setPickupSelected] = useState<GeoSuggestion | null>(
-    null
+    initialPickup && initialPickupLat && initialPickupLon
+      ? {
+          formatted: initialPickup,
+          lat: parseFloat(initialPickupLat),
+          lon: parseFloat(initialPickupLon),
+        }
+      : null
   );
   const [pickupSuggestions, setPickupSuggestions] = useState<GeoSuggestion[]>(
     []
   );
-  const [dropQuery, setDropQuery] = useState("");
-  const [dropSelected, setDropSelected] = useState<GeoSuggestion | null>(null);
+  const [dropQuery, setDropQuery] = useState(initialDrop);
+  const [dropSelected, setDropSelected] = useState<GeoSuggestion | null>(
+    initialDrop && initialDropLat && initialDropLon
+      ? {
+          formatted: initialDrop,
+          lat: parseFloat(initialDropLat),
+          lon: parseFloat(initialDropLon),
+        }
+      : null
+  );
   const [dropSuggestions, setDropSuggestions] = useState<GeoSuggestion[]>([]);
   const [gpsLoading, setGpsLoading] = useState(false);
   const [error, setError] = useState("");

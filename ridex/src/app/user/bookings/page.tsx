@@ -12,6 +12,7 @@ import {
   Car,
   XCircle,
   AlertTriangle,
+  RotateCcw,
 } from "lucide-react";
 import Nav from "@/components/Nav";
 
@@ -30,6 +31,12 @@ interface UserBookingItem {
   _id: string;
   pickupAddress: string;
   dropAddress: string;
+  pickupLocation?: {
+    coordinates: [number, number];
+  };
+  dropLocation?: {
+    coordinates: [number, number];
+  };
   fare: number;
   bookingStatus: string;
   paymentStatus: string;
@@ -46,6 +53,26 @@ interface UserBookingItem {
   };
 }
 
+function getStatusBadgeClass(status: string) {
+  switch (status) {
+    case "confirmed":
+      return "bg-[#2d4739] text-[#7ce0a8] border border-[#7ce0a8]/30";
+    case "started":
+      return "bg-[#1f3e35] text-[#4ade80] border border-[#4ade80]/40";
+    case "awaiting_payment":
+      return "bg-[#423118] text-[#fcd34d] border border-[#fcd34d]/30";
+    case "requested":
+      return "bg-[#213547] text-[#93c5fd] border border-[#93c5fd]/30";
+    case "completed":
+      return "clay-pale-sage text-[#3d4340]";
+    case "cancelled":
+    case "rejected":
+      return "bg-[#3a2321] text-[#f0a197] border border-[#f0a197]/30";
+    default:
+      return "clay-pale-sage text-[#3d4340]";
+  }
+}
+
 const CANCELLATION_REASONS = [
   "Driver is taking too long to arrive",
   "Driver asked me to cancel",
@@ -55,6 +82,41 @@ const CANCELLATION_REASONS = [
   "Found an alternative ride",
   "Other reason",
 ];
+
+const EMPTY_DESCRIPTIONS: Record<string, { title: string; desc: string }> = {
+  all: {
+    title: "No bookings found",
+    desc: "You haven't booked any rides yet. Start your journey by booking a ride!",
+  },
+  requested: {
+    title: "No pending requests",
+    desc: "Ride requests waiting for partner acceptance will appear here.",
+  },
+  awaiting_payment: {
+    title: "No rides awaiting payment",
+    desc: "Accepted rides waiting for cash or online payment will appear here.",
+  },
+  confirmed: {
+    title: "No confirmed rides",
+    desc: "Rides where your driver is on their way will appear here.",
+  },
+  started: {
+    title: "No ongoing trips",
+    desc: "Active trips in progress after Pickup OTP verification will appear here.",
+  },
+  completed: {
+    title: "No completed rides yet",
+    desc: "Completed trips with fare breakdown and receipts will be stored here.",
+  },
+  cancelled: {
+    title: "No cancelled rides",
+    desc: "Rides cancelled by you or your driver will be listed here with reasons.",
+  },
+  rejected: {
+    title: "No rejected requests",
+    desc: "Ride requests declined by drivers will appear here.",
+  },
+};
 
 export default function UserBookingsPage() {
   const [filter, setFilter] = useState("all");
@@ -163,8 +225,29 @@ export default function UserBookingsPage() {
             <Loader2 className="h-8 w-8 animate-spin text-[#5c7c6d]" />
           </div>
         ) : bookings.length === 0 ? (
-          <div className="rounded-3xl clay-card p-10 text-center text-sm font-medium text-[#555b57]">
-            No rides found for &ldquo;{filter.replace("_", " ")}&rdquo;.
+          <div className="rounded-3xl clay-card p-10 text-center space-y-4">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl clay-pill text-[#5c7c6d]">
+              <Car className="h-7 w-7 opacity-80" />
+            </div>
+            <div>
+              <h3 className="text-base font-extrabold text-[#262b29]">
+                {EMPTY_DESCRIPTIONS[filter]?.title ||
+                  `No rides found for "${filter.replace("_", " ")}"`}
+              </h3>
+              <p className="text-xs text-[#555b57] max-w-md mx-auto mt-1">
+                {EMPTY_DESCRIPTIONS[filter]?.desc ||
+                  "Try switching tabs to view other rides."}
+              </p>
+            </div>
+            <div className="pt-2">
+              <Link
+                href="/user/book"
+                className="inline-flex items-center gap-2 rounded-2xl clay-sage px-6 py-2.5 text-xs font-bold text-white transition hover:scale-105"
+              >
+                Book a Ride
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="space-y-4">
@@ -189,10 +272,23 @@ export default function UserBookingsPage() {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="rounded-full clay-pale-sage px-3 py-1 text-xs font-bold capitalize">
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-bold capitalize flex items-center gap-1.5 ${getStatusBadgeClass(
+                        b.bookingStatus
+                      )}`}
+                    >
+                      {b.bookingStatus === "started" && (
+                        <span className="relative flex h-2 w-2">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                        </span>
+                      )}
+                      {b.bookingStatus === "confirmed" && (
+                        <span className="h-2 w-2 rounded-full bg-[#7ce0a8] inline-block" />
+                      )}
                       {b.bookingStatus.replace("_", " ")}
                     </span>
-                    <span className="rounded-xl clay-sage px-3 py-1 text-sm font-extrabold flex items-center">
+                    <span className="rounded-xl clay-sage px-3 py-1 text-sm font-extrabold flex items-center text-white">
                       <IndianRupee className="h-3.5 w-3.5" />
                       {b.fare}
                     </span>
@@ -217,12 +313,13 @@ export default function UserBookingsPage() {
                 </div>
 
                 {b.bookingStatus === "cancelled" && b.cancellationReason && (
-                  <p className="text-[11px] text-[#78868a] italic">
-                    Reason: &ldquo;{b.cancellationReason}&rdquo;
+                  <p className="text-[11px] text-[#f0a197] italic bg-[#3a2321]/40 border border-[#f0a197]/20 rounded-xl px-3 py-1.5">
+                    Cancellation Reason: &ldquo;{b.cancellationReason}&rdquo;
                   </p>
                 )}
 
                 <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+                  {/* Cancel Ride Button for cancellable pre-trip statuses */}
                   {["requested", "awaiting_payment", "confirmed"].includes(
                     b.bookingStatus
                   ) && (
@@ -237,14 +334,75 @@ export default function UserBookingsPage() {
                       className="inline-flex items-center gap-1.5 rounded-2xl bg-[#3a2321] hover:bg-[#4d2c29] text-[#f0a197] border border-[#f0a197]/30 px-4 py-2 text-xs font-bold transition cursor-pointer hover:scale-[1.02] active:scale-95 shadow-sm"
                     >
                       <XCircle className="h-3.5 w-3.5" />
-                      Cancel Ride
+                      {b.bookingStatus === "requested" ? "Cancel Request" : "Cancel Ride"}
                     </button>
                   )}
+
+                  {/* Re-book Button for terminal statuses */}
+                  {["completed", "cancelled", "rejected"].includes(
+                    b.bookingStatus
+                  ) && (
+                    <Link
+                      href={`/user/book?${new URLSearchParams({
+                        pickup: b.pickupAddress || "",
+                        drop: b.dropAddress || "",
+                        ...(b.pickupLocation?.coordinates
+                          ? {
+                              pickupLon: String(b.pickupLocation.coordinates[0]),
+                              pickupLat: String(b.pickupLocation.coordinates[1]),
+                            }
+                          : {}),
+                        ...(b.dropLocation?.coordinates
+                          ? {
+                              dropLon: String(b.dropLocation.coordinates[0]),
+                              dropLat: String(b.dropLocation.coordinates[1]),
+                            }
+                          : {}),
+                        ...(b.vehicle?.type ? { vehicle: b.vehicle.type } : {}),
+                      }).toString()}`}
+                      className="inline-flex items-center gap-1.5 rounded-2xl clay-pill px-4 py-2 text-xs font-bold text-[#262b29] hover:scale-[1.02] transition"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5 text-[#5c7c6d]" />
+                      Book Again
+                    </Link>
+                  )}
+
+                  {/* Primary Contextual Action Button */}
                   <Link
                     href={`/user/ride/${b._id}`}
-                    className="inline-flex items-center gap-2 rounded-2xl clay-pill px-5 py-2 text-xs font-bold text-[#262b29] hover:scale-[1.02] transition"
+                    className={`inline-flex items-center gap-2 rounded-2xl px-5 py-2 text-xs font-bold transition hover:scale-[1.02] ${
+                      b.bookingStatus === "confirmed"
+                        ? "clay-sage text-white shadow-md shadow-[#5c7c6d]/20"
+                        : b.bookingStatus === "started"
+                        ? "clay-sage text-white shadow-md shadow-[#5c7c6d]/20"
+                        : b.bookingStatus === "awaiting_payment"
+                        ? "clay-sage text-white"
+                        : "clay-pill text-[#262b29]"
+                    }`}
                   >
-                    Details
+                    {b.bookingStatus === "confirmed" ? (
+                      <>
+                        <Navigation className="h-3.5 w-3.5 animate-pulse text-[#7ce0a8]" />
+                        Track Driver
+                      </>
+                    ) : b.bookingStatus === "started" ? (
+                      <>
+                        <span className="relative flex h-2 w-2">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                        </span>
+                        Live Trip
+                      </>
+                    ) : b.bookingStatus === "awaiting_payment" ? (
+                      <>
+                        <IndianRupee className="h-3.5 w-3.5" />
+                        Pay & Confirm
+                      </>
+                    ) : b.bookingStatus === "completed" ? (
+                      <>Receipt</>
+                    ) : (
+                      <>Details</>
+                    )}
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
