@@ -291,16 +291,26 @@ export default function UserLiveRidePage() {
         if (cancelled) return;
         const b: RideBookingDetails = data.booking;
         setBooking(b);
-        if (b?.driver?.location?.coordinates?.length === 2) {
+        if (
+          b?.driver?.location?.coordinates?.length === 2 &&
+          (b.driver.location.coordinates[0] !== b.pickupLocation.coordinates[0] ||
+            b.driver.location.coordinates[1] !== b.pickupLocation.coordinates[1])
+        ) {
           setDriverCoords({
             lat: b.driver.location.coordinates[1],
             lon: b.driver.location.coordinates[0],
           });
         } else if (b?.pickupLocation?.coordinates?.length === 2) {
-          setDriverCoords({
-            lat: b.pickupLocation.coordinates[1],
-            lon: b.pickupLocation.coordinates[0],
-          });
+          const [pLon, pLat] = b.pickupLocation.coordinates;
+          if (b.bookingStatus === "started") {
+            setDriverCoords({ lat: pLat, lon: pLon });
+          } else {
+            // Driver is arriving: spawn 1.2 km away on approach road so Driver & Pickup do NOT overlap!
+            setDriverCoords({
+              lat: pLat + 0.0085,
+              lon: pLon - 0.0075,
+            });
+          }
         }
       })
       .catch(() => {
@@ -451,13 +461,13 @@ export default function UserLiveRidePage() {
         const dist = Math.sqrt(dLat * dLat + dLon * dLon);
         if (dist < 0.0001) return prev;
 
-        const step = Math.min(0.08, 0.0008 / Math.max(dist, 0.0001));
+        const step = Math.min(0.12, 0.001 / Math.max(dist, 0.0001));
         return {
           lat: prev.lat + dLat * step,
           lon: prev.lon + dLon * step,
         };
       });
-    }, 3000);
+    }, 2000);
 
     return () => clearInterval(interval);
   }, [booking?.bookingStatus, booking?.driver?.name, booking?.vehicle?.number, booking?.dropLocation, booking?.pickupLocation]);
@@ -558,6 +568,14 @@ export default function UserLiveRidePage() {
   const dLat = driverCoords?.lat ?? pickupLat;
   const dLon = driverCoords?.lon ?? pickupLon;
 
+  const isDriverNearPickup =
+    driverCoords && booking.bookingStatus === "confirmed"
+      ? Math.sqrt(
+          Math.pow(pickupLat - driverCoords.lat, 2) +
+            Math.pow(pickupLon - driverCoords.lon, 2)
+        ) < 0.0006
+      : false;
+
   return (
     <div className="min-h-screen bg-[#d2d0ca] text-[#262b29] flex flex-col">
       <Nav />
@@ -585,9 +603,17 @@ export default function UserLiveRidePage() {
             {/* Driver & Vehicle Header */}
             <div className="flex items-center justify-between gap-3 shrink-0">
               <div className="min-w-0">
-                <span className="inline-block rounded-full clay-pale-sage px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider">
+                <span
+                  className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
+                    isDriverNearPickup && booking.bookingStatus === "confirmed"
+                      ? "clay-sage text-white animate-pulse"
+                      : "clay-pale-sage text-[#262b29]"
+                  }`}
+                >
                   {booking.bookingStatus === "confirmed"
-                    ? "Driver Arriving"
+                    ? isDriverNearPickup
+                      ? "Driver Has Arrived"
+                      : "Driver Arriving"
                     : booking.bookingStatus === "started"
                       ? "On Trip"
                       : booking.bookingStatus.replace("_", " ")}
@@ -787,7 +813,9 @@ export default function UserLiveRidePage() {
                       ) : (
                         <CheckCircle2 className="h-3.5 w-3.5" />
                       )}
-                      Start Ride (Driver verifies PIN {booking.pickupOtp})
+                      {isDriverNearPickup
+                        ? `Driver Arrived at Pickup! Start Ride (Verify PIN ${booking.pickupOtp})`
+                        : `Start Ride (Driver verifies PIN ${booking.pickupOtp})`}
                     </button>
                     {verifyNotice && (
                       <p className="text-[11px] text-[#8a3f37] font-semibold">{verifyNotice}</p>

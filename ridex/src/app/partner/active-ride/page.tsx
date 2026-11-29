@@ -72,7 +72,11 @@ export default function PartnerActiveRidePage() {
         setBooking(data.booking || null);
         if (data.booking) {
           const [pLon, pLat] = data.booking.pickupLocation.coordinates;
-          setDriverCoords((prev) => prev || { lat: pLat, lon: pLon });
+          if (data.booking.bookingStatus === "confirmed") {
+            setDriverCoords((prev) => prev || { lat: pLat + 0.0085, lon: pLon - 0.0075 });
+          } else {
+            setDriverCoords((prev) => prev || { lat: pLat, lon: pLon });
+          }
         }
       })
       .catch(() => {
