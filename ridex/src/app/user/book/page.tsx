@@ -72,82 +72,68 @@ function BookRideContent() {
     Boolean(dropSelected),
   ].filter(Boolean).length;
 
-  // Geoapify Autocomplete for Pickup
+  // Autocomplete for Pickup (Geoapify with automatic Nominatim fallback)
   useEffect(() => {
     if (
       !pickupQuery.trim() ||
       pickupSelected?.formatted === pickupQuery ||
-      pickupQuery.trim().length < 3
+      pickupQuery.trim().length < 2
     ) {
       return;
     }
 
-    const apiKey = process.env.NEXT_PUBLIC_GEOAPIFY_API_KEY;
-    if (!apiKey) return;
-
+    let cancelled = false;
     const timer = setTimeout(async () => {
       try {
         const { data } = await axios.get(
-          `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(
-            pickupQuery
-          )}&limit=5&apiKey=${apiKey}`
+          `/api/geocode?mode=autocomplete&q=${encodeURIComponent(pickupQuery)}`
         );
-        const list: GeoSuggestion[] = (data.features || []).map(
-          (f: { properties: GeoSuggestion }) => ({
-            formatted: f.properties.formatted,
-            lat: f.properties.lat,
-            lon: f.properties.lon,
-            country_code: f.properties.country_code,
-          })
-        );
-        setPickupSuggestions(list);
+        if (!cancelled) {
+          setPickupSuggestions(data.suggestions || []);
+        }
       } catch {
-        setPickupSuggestions([]);
+        if (!cancelled) setPickupSuggestions([]);
       }
     }, 300);
 
-    return () => clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [pickupQuery, pickupSelected?.formatted]);
 
-  // Geoapify Autocomplete for Drop (restricted to Pickup's country)
+  // Autocomplete for Drop (restricted to Pickup's country)
   useEffect(() => {
     if (
       !pickupSelected ||
       !dropQuery.trim() ||
       dropSelected?.formatted === dropQuery ||
-      dropQuery.trim().length < 3
+      dropQuery.trim().length < 2
     ) {
       return;
     }
 
-    const apiKey = process.env.NEXT_PUBLIC_GEOAPIFY_API_KEY;
-    if (!apiKey) return;
-
+    let cancelled = false;
     const timer = setTimeout(async () => {
       try {
-        const countryFilter = pickupSelected.country_code
-          ? `&filter=countrycode:${pickupSelected.country_code}`
-          : "";
+        const country = pickupSelected.country_code || "";
         const { data } = await axios.get(
-          `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(
+          `/api/geocode?mode=autocomplete&q=${encodeURIComponent(
             dropQuery
-          )}${countryFilter}&limit=5&apiKey=${apiKey}`
+          )}&country=${encodeURIComponent(country)}`
         );
-        const list: GeoSuggestion[] = (data.features || []).map(
-          (f: { properties: GeoSuggestion }) => ({
-            formatted: f.properties.formatted,
-            lat: f.properties.lat,
-            lon: f.properties.lon,
-            country_code: f.properties.country_code,
-          })
-        );
-        setDropSuggestions(list);
+        if (!cancelled) {
+          setDropSuggestions(data.suggestions || []);
+        }
       } catch {
-        setDropSuggestions([]);
+        if (!cancelled) setDropSuggestions([]);
       }
     }, 300);
 
-    return () => clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [dropQuery, dropSelected?.formatted, pickupSelected]);
 
   const handleUseCurrentLocation = () => {
@@ -165,18 +151,14 @@ function BookRideContent() {
         let formatted = `Current Location (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
         let countryCode = "in";
 
-        const apiKey = process.env.NEXT_PUBLIC_GEOAPIFY_API_KEY;
-        if (apiKey) {
-          try {
-            const { data } = await axios.get(
-              `https://api.geoapify.com/v1/geocode/reverse?lat=${lat}&lon=${lon}&apiKey=${apiKey}`
-            );
-            const props = data?.features?.[0]?.properties;
-            if (props?.formatted) formatted = props.formatted;
-            if (props?.country_code) countryCode = props.country_code;
-          } catch {
-            // keep coordinate fallback
-          }
+        try {
+          const { data } = await axios.get(
+            `/api/geocode?mode=reverse&lat=${lat}&lon=${lon}`
+          );
+          if (data?.formatted) formatted = data.formatted;
+          if (data?.country_code) countryCode = data.country_code;
+        } catch {
+          // keep coordinate fallback
         }
 
         const loc: GeoSuggestion = {
@@ -346,7 +328,7 @@ function BookRideContent() {
                     const v = e.target.value;
                     setPickupQuery(v);
                     setPickupSelected(null);
-                    if (v.trim().length < 3) setPickupSuggestions([]);
+                    if (v.trim().length < 2) setPickupSuggestions([]);
                   }}
                   placeholder="Search pickup street, landmark, or city..."
                   className="w-full rounded-2xl clay-well clay-focus pl-10 pr-4 py-3 text-sm text-[#262b29] placeholder:text-[#7c827e]"
@@ -389,7 +371,7 @@ function BookRideContent() {
                     const v = e.target.value;
                     setDropQuery(v);
                     setDropSelected(null);
-                    if (v.trim().length < 3) setDropSuggestions([]);
+                    if (v.trim().length < 2) setDropSuggestions([]);
                   }}
                   placeholder={
                     pickupSelected

@@ -158,18 +158,14 @@ export default function SearchMap({
     lat: number,
     lon: number
   ) => {
-    const apiKey = process.env.NEXT_PUBLIC_GEOAPIFY_API_KEY;
     let formatted = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
-    if (apiKey) {
-      try {
-        const { data } = await axios.get(
-          `https://api.geoapify.com/v1/geocode/reverse?lat=${lat}&lon=${lon}&apiKey=${apiKey}`
-        );
-        formatted =
-          data?.features?.[0]?.properties?.formatted || formatted;
-      } catch {
-        // keep coordinate fallback
-      }
+    try {
+      const { data } = await axios.get(
+        `/api/geocode?mode=reverse&lat=${lat}&lon=${lon}`
+      );
+      formatted = data?.formatted || formatted;
+    } catch {
+      // keep coordinate fallback
     }
     onMarkerDragEnd?.(kind, lat, lon, formatted);
   };
