@@ -344,36 +344,12 @@ export default function Nav({ onOpenAuth }: NavProps) {
                         {user.role === "partner" && (
                           <>
                             <Link
-                              href="/?view=home"
-                              onClick={() => setDropdownOpen(false)}
-                              className="flex items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-medium text-[#2f3532] hover:bg-[#e1dfd7] transition"
-                            >
-                              <Home className="h-4 w-4 text-[#5c7c6d]" />
-                              Booking Home
-                            </Link>
-                            <Link
                               href="/"
                               onClick={() => setDropdownOpen(false)}
                               className="flex items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-medium text-[#2f3532] hover:bg-[#e1dfd7] transition"
                             >
                               <Briefcase className="h-4 w-4 text-[#687c85]" />
                               Partner Dashboard
-                            </Link>
-                            <Link
-                              href="/user/book"
-                              onClick={() => setDropdownOpen(false)}
-                              className="flex items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-medium text-[#2f3532] hover:bg-[#e1dfd7] transition"
-                            >
-                              <Car className="h-4 w-4 text-[#5c7c6d]" />
-                              Book a Ride
-                            </Link>
-                            <Link
-                              href="/user/bookings"
-                              onClick={() => setDropdownOpen(false)}
-                              className="flex items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-medium text-[#2f3532] hover:bg-[#e1dfd7] transition"
-                            >
-                              <ClipboardList className="h-4 w-4 text-[#687c85]" />
-                              My Bookings
                             </Link>
                             <button
                               type="button"
@@ -513,30 +489,6 @@ export default function Nav({ onOpenAuth }: NavProps) {
                         </Link>
                       );
                     })}
-                    <Link
-                      href="/?view=home"
-                      onClick={() => setMobileSheetOpen(false)}
-                      className="flex items-center gap-3 rounded-2xl clay-pill px-4 py-3 text-sm font-semibold text-[#262b29]"
-                    >
-                      <Home className="h-4 w-4 text-[#5c7c6d]" />
-                      Booking Home
-                    </Link>
-                    <Link
-                      href="/user/book"
-                      onClick={() => setMobileSheetOpen(false)}
-                      className="flex items-center gap-3 rounded-2xl clay-pill px-4 py-3 text-sm font-semibold text-[#262b29]"
-                    >
-                      <Car className="h-4 w-4 text-[#5c7c6d]" />
-                      Book a Ride
-                    </Link>
-                    <Link
-                      href="/user/bookings"
-                      onClick={() => setMobileSheetOpen(false)}
-                      className="flex items-center gap-3 rounded-2xl clay-pill px-4 py-3 text-sm font-semibold text-[#262b29]"
-                    >
-                      <ClipboardList className="h-4 w-4 text-[#687c85]" />
-                      My Bookings
-                    </Link>
                     <button
                       type="button"
                       disabled={switchingRole}
