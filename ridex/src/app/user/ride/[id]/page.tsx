@@ -37,6 +37,7 @@ interface RideBookingDetails {
   fare: number;
   bookingStatus: string;
   paymentStatus: string;
+  cancellationReason?: string;
   driverMobileNumber: string;
   driver?: {
     name: string;
@@ -50,6 +51,16 @@ interface RideBookingDetails {
   };
 }
 
+const CANCELLATION_REASONS = [
+  "Driver is taking too long to arrive",
+  "Driver asked me to cancel",
+  "Changed my mind / No longer needed",
+  "Incorrect pickup or drop address",
+  "Booked by mistake",
+  "Found an alternative ride",
+  "Other reason",
+];
+
 export default function UserLiveRidePage() {
   const params = useParams();
   const bookingId = String(params?.id || "");
@@ -62,6 +73,8 @@ export default function UserLiveRidePage() {
   } | null>(null);
   const [etaInfo, setEtaInfo] = useState({ km: 0, min: 0 });
   const [showCancelModal, setShowCancelModal] = useState(false);
+  const [selectedReason, setSelectedReason] = useState(CANCELLATION_REASONS[0]);
+  const [customReason, setCustomReason] = useState("");
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState("");
 
@@ -69,10 +82,24 @@ export default function UserLiveRidePage() {
     if (!booking) return;
     setCancelling(true);
     setCancelError("");
+
+    const finalReason =
+      selectedReason === "Other reason"
+        ? customReason.trim() || "Other reason"
+        : selectedReason;
+
     try {
-      await axios.post(`/api/booking/${booking._id}/cancel`);
+      await axios.post(`/api/booking/${booking._id}/cancel`, {
+        reason: finalReason,
+      });
       setBooking((prev) =>
-        prev ? { ...prev, bookingStatus: "cancelled" } : null
+        prev
+          ? {
+              ...prev,
+              bookingStatus: "cancelled",
+              cancellationReason: finalReason,
+            }
+          : null
       );
       setShowCancelModal(false);
     } catch (err: unknown) {
@@ -224,6 +251,11 @@ export default function UserLiveRidePage() {
             This ride has been cancelled successfully. No cancellation charges
             were applied.
           </p>
+          {booking.cancellationReason && (
+            <div className="rounded-2xl bg-[#3a2321] text-[#f0a197] border border-[#f0a197]/30 p-3 text-xs font-semibold">
+              Reason: &ldquo;{booking.cancellationReason}&rdquo;
+            </div>
+          )}
           <div className="rounded-2xl clay-well p-4 text-xs text-left space-y-2 mt-4">
             <div className="flex items-center gap-2">
               <MapPin className="h-4 w-4 text-[#5c7c6d] shrink-0" />
@@ -335,6 +367,8 @@ export default function UserLiveRidePage() {
                   <button
                     type="button"
                     onClick={() => {
+                      setSelectedReason(CANCELLATION_REASONS[0]);
+                      setCustomReason("");
                       setCancelError("");
                       setShowCancelModal(true);
                     }}
@@ -433,6 +467,54 @@ export default function UserLiveRidePage() {
               <p className="text-[#555b57] truncate">
                 Pickup: {booking.pickupAddress}
               </p>
+            </div>
+
+            <div>
+              <p className="text-xs font-bold text-[#262b29] mb-2">
+                Select reason for cancellation:
+              </p>
+              <div className="space-y-1.5 max-h-[200px] overflow-y-auto no-scrollbar pr-0.5">
+                {CANCELLATION_REASONS.map((r) => {
+                  const isSelected = selectedReason === r;
+                  return (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setSelectedReason(r)}
+                      className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs text-left transition cursor-pointer ${
+                        isSelected
+                          ? "bg-[#3a2321] text-[#f0a197] border border-[#f0a197]/40 font-bold"
+                          : "clay-pill text-[#262b29]"
+                      }`}
+                    >
+                      <span
+                        className={`h-3 w-3 rounded-full border flex items-center justify-center shrink-0 ${
+                          isSelected
+                            ? "border-[#f0a197] bg-[#f0a197]"
+                            : "border-[#78868a]"
+                        }`}
+                      >
+                        {isSelected && (
+                          <span className="h-1 w-1 rounded-full bg-[#181e21]" />
+                        )}
+                      </span>
+                      <span className="truncate">{r}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {selectedReason === "Other reason" && (
+                <div className="mt-2.5">
+                  <input
+                    type="text"
+                    value={customReason}
+                    onChange={(e) => setCustomReason(e.target.value)}
+                    placeholder="Type your specific reason..."
+                    className="w-full rounded-xl clay-well clay-focus px-3 py-2 text-xs text-[#262b29] placeholder:text-[#7c827e]"
+                  />
+                </div>
+              )}
             </div>
 
             {cancelError && (

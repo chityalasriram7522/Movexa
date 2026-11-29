@@ -40,6 +40,7 @@ interface ActiveBooking {
   partnerAmount?: number;
   bookingStatus: string;
   paymentStatus: string;
+  cancellationReason?: string;
   userMobileNumber: string;
   user?: { name: string; email?: string };
   vehicle?: { type: string; number: string; vehicleModel: string };
@@ -91,9 +92,15 @@ export default function PartnerActiveRidePage() {
     const socket = getSocket();
     socket.emit("join-ride", booking._id);
 
-    const onCancelBooking = () => {
+    const onCancelBooking = (data?: { reason?: string }) => {
       setBooking((prev) =>
-        prev ? { ...prev, bookingStatus: "cancelled" } : null
+        prev
+          ? {
+              ...prev,
+              bookingStatus: "cancelled",
+              cancellationReason: data?.reason,
+            }
+          : null
       );
     };
 
@@ -265,6 +272,11 @@ export default function PartnerActiveRidePage() {
           <p className="text-sm text-[#555b57]">
             The customer has cancelled this ride booking. You are free to take new ride requests.
           </p>
+          {booking.cancellationReason && (
+            <div className="rounded-2xl bg-[#3a2321] text-[#f0a197] border border-[#f0a197]/30 p-3 text-xs font-semibold">
+              Reason: &ldquo;{booking.cancellationReason}&rdquo;
+            </div>
+          )}
           <div className="pt-3">
             <Link
               href="/partner/pending-requests"

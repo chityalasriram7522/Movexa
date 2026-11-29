@@ -5,7 +5,7 @@ import Booking from "@/models/booking.model";
 import { emitSocketEvent } from "@/lib/emitSocket";
 
 export async function POST(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
@@ -16,6 +16,12 @@ export async function POST(
 
     const { id } = await params;
     await connectDB();
+
+    const body = await req.json().catch(() => ({}));
+    const reason =
+      typeof body?.reason === "string" && body.reason.trim()
+        ? body.reason.trim()
+        : "Changed my mind / No longer needed";
 
     const booking = await Booking.findOne({
       _id: id,
@@ -39,14 +45,18 @@ export async function POST(
     }
 
     booking.bookingStatus = "cancelled";
+    booking.cancellationReason = reason;
+    booking.cancelledBy = "user";
     await booking.save();
 
     if (booking.driver) {
       await emitSocketEvent("cancel-booking", booking.driver.toString(), {
         bookingId: booking._id.toString(),
+        reason,
       });
       await emitSocketEvent("ride-cancelled", booking.driver.toString(), {
         bookingId: booking._id.toString(),
+        reason,
       });
     }
 

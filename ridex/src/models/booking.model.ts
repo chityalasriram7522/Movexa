@@ -39,6 +39,8 @@ export interface IBooking extends Document {
   pickupOtpExpires?: Date;
   dropOtp?: string;
   dropOtpExpires?: Date;
+  cancellationReason?: string;
+  cancelledBy?: "user" | "driver" | "admin";
   createdAt: Date;
   updatedAt: Date;
 }
@@ -144,6 +146,14 @@ const bookingSchema = new Schema<IBooking>(
     },
     dropOtpExpires: {
       type: Date,
+    },
+    cancellationReason: {
+      type: String,
+      trim: true,
+    },
+    cancelledBy: {
+      type: String,
+      enum: ["user", "driver", "admin"],
     },
   },
   { timestamps: true }
