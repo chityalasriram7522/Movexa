@@ -1,4 +1,5 @@
 import React from "react";
+import mongoose from "mongoose";
 import { auth } from "@/auth";
 import connectDB from "@/lib/db";
 import User from "@/models/user.model";
@@ -16,25 +17,42 @@ export default async function HomePage({
   const { view } = await searchParams;
   const session = await auth();
 
-  if (session?.user?.id && view !== "home") {
-    await connectDB();
-    const dbUser = await User.findById(session.user.id)
-      .select("-password -otp -otpExpiresAt")
-      .lean();
+  if (session?.user && view !== "home") {
+    try {
+      await connectDB();
+      const userId = session.user.id;
+      let dbUser = null;
 
-    const plainUser = dbUser ? JSON.parse(JSON.stringify(dbUser)) : null;
+      if (userId && mongoose.Types.ObjectId.isValid(userId)) {
+        dbUser = await User.findById(userId)
+          .select("-password -otp -otpExpiresAt")
+          .lean();
+      }
 
-    if (plainUser?.role === "admin") {
-      return (
-        <AdminDashboard
-          adminId={plainUser._id}
-          adminName={plainUser.name || "Admin"}
-        />
-      );
-    }
+      if (!dbUser && session.user.email) {
+        dbUser = await User.findOne({
+          email: session.user.email.toLowerCase().trim(),
+        })
+          .select("-password -otp -otpExpiresAt")
+          .lean();
+      }
 
-    if (plainUser?.role === "partner") {
-      return <PartnerDashboard />;
+      const plainUser = dbUser ? JSON.parse(JSON.stringify(dbUser)) : null;
+
+      if (plainUser?.role === "admin") {
+        return (
+          <AdminDashboard
+            adminId={plainUser._id}
+            adminName={plainUser.name || "Admin"}
+          />
+        );
+      }
+
+      if (plainUser?.role === "partner") {
+        return <PartnerDashboard />;
+      }
+    } catch (err) {
+      console.error("[HomePage] Error loading user role:", err);
     }
   }
 

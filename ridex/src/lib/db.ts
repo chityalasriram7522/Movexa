@@ -10,14 +10,15 @@ export async function connectDB(): Promise<typeof mongoose> {
     global.mongooseCache = { conn: null, promise: null };
   }
 
-  if (global.mongooseCache.conn) {
+  if (global.mongooseCache.conn && mongoose.connection.readyState === 1) {
     return global.mongooseCache.conn;
   }
 
-  if (!global.mongooseCache.promise) {
+  if (!global.mongooseCache.promise || mongoose.connection.readyState === 0) {
     global.mongooseCache.promise = mongoose
       .connect(MONGODB_URI, {
         bufferCommands: false,
+        serverSelectionTimeoutMS: 8000,
       })
       .then((m) => m);
   }
@@ -26,6 +27,7 @@ export async function connectDB(): Promise<typeof mongoose> {
     global.mongooseCache.conn = await global.mongooseCache.promise;
   } catch (err) {
     global.mongooseCache.promise = null;
+    global.mongooseCache.conn = null;
     throw err;
   }
 
