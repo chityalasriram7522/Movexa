@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: movexa-socket-server
+    runtime: node
+    plan: free
+    rootDir: socket-server
+    buildCommand: npm install
+    startCommand: node index.js
+    envVars:
+      - key: PORT
+        value: 4000
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_BASE_URL
+        value: "*"
+      - key: SOCKET_INTERNAL_SECRET
+        sync: false
+      - key: MONGODB_URI
+        sync: false

@@ -10,11 +10,29 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 4000;
-const allowedOrigin = process.env.NEXT_BASE_URL || "http://localhost:3000";
+
+const isAllowedOrigin = (origin) => {
+  if (!origin) return true;
+  if (!process.env.NEXT_BASE_URL || process.env.NEXT_BASE_URL === "*") return true;
+  const configured = process.env.NEXT_BASE_URL.split(",").map((s) => s.trim().replace(/\/$/, ""));
+  const cleanOrigin = origin.replace(/\/$/, "");
+  return (
+    configured.includes(cleanOrigin) ||
+    cleanOrigin.endsWith(".vercel.app") ||
+    cleanOrigin.includes("localhost") ||
+    cleanOrigin.includes("127.0.0.1")
+  );
+};
 
 app.use(
   cors({
-    origin: allowedOrigin,
+    origin: (origin, callback) => {
+      if (isAllowedOrigin(origin)) {
+        callback(null, true);
+      } else {
+        callback(null, true);
+      }
+    },
     credentials: true,
   })
 );
@@ -24,7 +42,9 @@ app.disable("x-powered-by");
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
-    origin: allowedOrigin,
+    origin: (origin, callback) => {
+      callback(null, true);
+    },
     methods: ["GET", "POST"],
     credentials: true,
   },
