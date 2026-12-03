@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -27,6 +27,7 @@ import Nav from "@/components/Nav";
 import RideChat from "@/components/RideChat";
 import CompletedScreen from "@/components/CompletedScreen";
 import { getSocket } from "@/lib/socket";
+import { resampleRoute } from "@/lib/routeUtils";
 
 declare global {
   interface Window {
@@ -129,22 +130,6 @@ function playArrivalChime() {
   }
 }
 
-function interpolateWaypoints(
-  start: [number, number],
-  end: [number, number],
-  count = 25
-): [number, number][] {
-  const pts: [number, number][] = [];
-  for (let i = 0; i <= count; i++) {
-    const t = i / count;
-    pts.push([
-      start[0] + (end[0] - start[0]) * t,
-      start[1] + (end[1] - start[1]) * t,
-    ]);
-  }
-  return pts;
-}
-
 const CANCELLATION_REASONS = [
   "Driver is taking too long to arrive",
   "Driver asked me to cancel",
@@ -178,9 +163,15 @@ export default function UserLiveRidePage() {
   const [verifyingOtp, setVerifyingOtp] = useState(false);
   const [verifyNotice, setVerifyNotice] = useState("");
 
-  const [tripWaypoints, setTripWaypoints] = useState<[number, number][]>([]);
+  const [activeRoute, setActiveRoute] = useState<{
+    phase: "confirmed" | "started";
+    coords: [number, number][];
+    km: number;
+    min: number;
+  } | null>(null);
+  const hasLiveSocketGpsRef = useRef(false);
   const [destinationReached, setDestinationReached] = useState(false);
-  const [chimePlayed, setChimePlayed] = useState(false);
+  const chimePlayedRef = useRef(false);
   const [settlingPayment, setSettlingPayment] = useState<"cash" | "online" | null>(null);
 
   const handleSettlePayment = async (method: "cash" | "online") => {
@@ -331,6 +322,14 @@ export default function UserLiveRidePage() {
         const fresh = await axios.get(`/api/booking/${booking._id}`);
         if (fresh.data?.booking) setBooking(fresh.data.booking);
       }
+      if (
+        !hasLiveSocketGpsRef.current &&
+        booking?.pickupLocation?.coordinates?.length === 2
+      ) {
+        const [pLon, pLat] = booking.pickupLocation.coordinates;
+        setDriverCoords({ lat: pLat, lon: pLon });
+      }
+      setActiveRoute((prev) => (prev?.phase === "started" ? prev : null));
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         setVerifyNotice(err.response?.data?.message || "Verification failed");
@@ -430,10 +429,10 @@ export default function UserLiveRidePage() {
           if (b.bookingStatus === "started") {
             setDriverCoords({ lat: pLat, lon: pLon });
           } else {
-            // Driver is arriving: spawn 1.2 km away on approach road so Driver & Pickup do NOT overlap!
+            // Driver is arriving: spawn nearby on approach road so Driver & Pickup do NOT overlap!
             setDriverCoords({
-              lat: pLat + 0.0085,
-              lon: pLon - 0.0075,
+              lat: pLat + 0.0055,
+              lon: pLon - 0.0045,
             });
           }
         }
@@ -462,14 +461,24 @@ export default function UserLiveRidePage() {
       latitude: number;
       longitude: number;
     }) => {
+      hasLiveSocketGpsRef.current = true;
       setDriverCoords({ lat: latitude, lon: longitude });
     };
 
     const onRideStarted = ({ bookingId: id }: { bookingId: string }) => {
       if (id === bookingId) {
-        setBooking((prev) =>
-          prev ? { ...prev, bookingStatus: "started" } : prev
-        );
+        setActiveRoute((prev) => (prev?.phase === "started" ? prev : null));
+        setBooking((prev) => {
+          if (
+            prev &&
+            !hasLiveSocketGpsRef.current &&
+            prev.pickupLocation?.coordinates?.length === 2
+          ) {
+            const [pLon, pLat] = prev.pickupLocation.coordinates;
+            setDriverCoords({ lat: pLat, lon: pLon });
+          }
+          return prev ? { ...prev, bookingStatus: "started" } : prev;
+        });
       }
     };
 
@@ -555,9 +564,17 @@ export default function UserLiveRidePage() {
   }, []);
 
   const handleRouteLoaded = useCallback(
-    (coords: [number, number][], distanceKm: number, etaMinutes: number) => {
+    (
+      coords: [number, number][],
+      distanceKm: number,
+      etaMinutes: number,
+      phase: "confirmed" | "started"
+    ) => {
       if (coords && coords.length >= 2) {
-        setTripWaypoints(coords);
+        if (!hasLiveSocketGpsRef.current) {
+          setDriverCoords({ lat: coords[0][0], lon: coords[0][1] });
+        }
+        setActiveRoute({ phase, coords, km: distanceKm, min: etaMinutes });
         setEtaInfo({ km: distanceKm, min: etaMinutes });
       }
     },
@@ -573,55 +590,79 @@ export default function UserLiveRidePage() {
     playArrivalChime();
   }, [booking]);
 
-  // Smooth live movement for fleet vehicles or test driver simulation
+  // Smooth road-following movement for fleet vehicles (yields if real partner GPS streams over socket)
   useEffect(() => {
     if (
       !booking ||
+      hasLiveSocketGpsRef.current ||
       (booking.bookingStatus !== "confirmed" && booking.bookingStatus !== "started")
     ) {
       return;
     }
 
-    // SCENARIO 1: Driver Arriving (status === "confirmed")
+    // SCENARIO 1: Driver Arriving along road route to Pickup (status === "confirmed")
     if (booking.bookingStatus === "confirmed") {
+      if (!activeRoute || activeRoute.phase !== "confirmed" || activeRoute.coords.length < 2) {
+        return;
+      }
+
       const pLat = booking.pickupLocation.coordinates[1];
       const pLon = booking.pickupLocation.coordinates[0];
+      const waypoints = resampleRoute(activeRoute.coords, 34);
+      const totalSteps = waypoints.length;
+      const baseKm = activeRoute.km || 1.2;
+      const baseMin = activeRoute.min || 3;
+
+      let currentIndex = 0;
 
       const interval = setInterval(() => {
-        setDriverCoords((prev) => {
-          if (!prev) return { lat: pLat + 0.0085, lon: pLon - 0.0075 };
-          const dLat = pLat - prev.lat;
-          const dLon = pLon - prev.lon;
-          const dist = Math.sqrt(dLat * dLat + dLon * dLon);
-          if (dist < 0.0004) {
-            return { lat: pLat, lon: pLon };
-          }
-          return {
-            lat: prev.lat + dLat * 0.1,
-            lon: prev.lon + dLon * 0.1,
-          };
+        if (hasLiveSocketGpsRef.current) {
+          clearInterval(interval);
+          return;
+        }
+        currentIndex++;
+        if (currentIndex >= totalSteps) {
+          setDriverCoords({ lat: pLat, lon: pLon });
+          setEtaInfo({ km: 0, min: 0 });
+          clearInterval(interval);
+          return;
+        }
+
+        const point = waypoints[currentIndex];
+        setDriverCoords({ lat: point[0], lon: point[1] });
+
+        const progress = currentIndex / (totalSteps - 1);
+        const remaining = Math.max(0, 1 - progress);
+        setEtaInfo({
+          km: Number((baseKm * remaining).toFixed(1)),
+          min: Math.max(1, Math.round(baseMin * remaining)),
         });
-      }, 1000);
+      }, 650);
 
       return () => clearInterval(interval);
     }
 
-    // SCENARIO 2: Ride in Progress / Moving to Destination (status === "started")
+    // SCENARIO 2: Ride in Progress along road route to Destination (status === "started")
     if (booking.bookingStatus === "started") {
+      if (destinationReached) return;
+      if (!activeRoute || activeRoute.phase !== "started" || activeRoute.coords.length < 2) {
+        return;
+      }
+
       const dLat = booking.dropLocation.coordinates[1];
       const dLon = booking.dropLocation.coordinates[0];
-      const pLat = booking.pickupLocation.coordinates[1];
-      const pLon = booking.pickupLocation.coordinates[0];
-
-      const waypoints =
-        tripWaypoints.length >= 4
-          ? tripWaypoints
-          : interpolateWaypoints([pLat, pLon], [dLat, dLon], 25);
-
+      const waypoints = resampleRoute(activeRoute.coords, 40);
       const totalSteps = waypoints.length;
+      const baseKm = activeRoute.km || booking.distanceKm || 1.5;
+      const baseMin = activeRoute.min || booking.durationMin || 4;
+
       let currentIndex = 0;
 
       const interval = setInterval(() => {
+        if (hasLiveSocketGpsRef.current) {
+          clearInterval(interval);
+          return;
+        }
         currentIndex++;
         if (currentIndex >= totalSteps) {
           setDriverCoords({ lat: dLat, lon: dLon });
@@ -636,20 +677,18 @@ export default function UserLiveRidePage() {
 
         const progress = currentIndex / (totalSteps - 1);
         const remaining = Math.max(0, 1 - progress);
-        const baseKm = booking.distanceKm || 2.5;
-        const baseMin = booking.durationMin || 5;
-
         setEtaInfo({
           km: Number((baseKm * remaining).toFixed(1)),
           min: Math.max(1, Math.round(baseMin * remaining)),
         });
-      }, 1000);
+      }, 650);
 
       return () => clearInterval(interval);
     }
   }, [
     booking?.bookingStatus,
-    tripWaypoints,
+    activeRoute,
+    destinationReached,
     booking?.distanceKm,
     booking?.durationMin,
     booking?.pickupLocation,
@@ -657,11 +696,11 @@ export default function UserLiveRidePage() {
   ]);
 
   useEffect(() => {
-    if (destinationReached && !chimePlayed) {
-      setChimePlayed(true);
+    if (destinationReached && !chimePlayedRef.current) {
+      chimePlayedRef.current = true;
       playArrivalChime();
     }
-  }, [destinationReached, chimePlayed]);
+  }, [destinationReached]);
 
   if (loading) {
     return (
