@@ -5,7 +5,7 @@ Movexa is a full-stack, multi-partner vehicle booking web application featuring 
 - **`Movexa/`** — Next.js App Router (TypeScript, Tailwind CSS, Auth.js v5, Redux Toolkit, Leaflet + OSRM + Geoapify, Razorpay, Cloudinary, ZEGOCLOUD Video KYC, Google Gemini AI quick-reply chat, Recharts). Designed for Vercel deployment.
 - **`socket-server/`** — Standalone Node.js + Express + Socket.io + Mongoose real-time server for driver GPS presence, ride room tracking, REST-to-Socket event bridging, and live chat. Designed for Render deployment.
 
----
+-
 
 ## Architecture Overview
 
