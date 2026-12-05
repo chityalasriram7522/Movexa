@@ -8,8 +8,7 @@ Movexa is a full-stack, multi-partner vehicle booking web application featuring 
 -
 
 ## Architecture Overview
-
-### 1. `Movexa/` (Frontend & Next.js Backend)
+1. `Movexa/` (Frontend & Next.js Backend)
 - **Database Models (`src/models/`)**: `User` (2dsphere geospatial index), `Vehicle`, `PartnerDocs`, `PartnerBank`, `Booking`, `ChatMessage`.
 - **Auth & Role Protection**: Auth.js v5 (`next-auth@beta`) with Google OAuth + Credentials + 6-digit Gmail OTP verification (`nodemailer`), 10-day JWT sessions, and `src/proxy.ts` role-based guards (`/admin/*`, `/partner/*`).
 - **Customer Flow**:
